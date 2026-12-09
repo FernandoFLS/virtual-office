@@ -298,8 +298,19 @@ const seats=[
   const station=currentStation();
   b.textContent=screenShareBusy?'ABRINDO SELETOR...':localShareStream?'ENCERRAR COMPARTILHAMENTO':'COMPARTILHAR TELA';
   b.classList.toggle('active',!!localShareStream);
-  b.disabled=screenShareBusy||(!localShareStream&&(!joined||!station));
-  $('stationHint').textContent=station?`${station.label} selecionada. Quem estiver nesta mesma estação poderá assistir à transmissão.`:'Entre em um dos 17 retângulos azuis da planta para acessar sua estação independente de compartilhamento.';
+  // Não desativa o botão só porque o avatar ainda não está numa estação.
+  // Assim o clique sempre gera uma orientação visível em vez de parecer não funcionar.
+  b.disabled=screenShareBusy||!joined;
+  b.title=!joined?'Entre no escritório primeiro.':localShareStream?'Encerrar compartilhamento atual.':station?`Compartilhar nesta estação: ${station.label}`:'Entre em um retângulo azul para escolher sua estação.';
+  $('stationHint').textContent=station?`${station.label} selecionada. Quem estiver nesta mesma estação poderá assistir à transmissão.`:joined?'Você ainda não está dentro de uma estação azul. Entre em uma delas e clique em COMPARTILHAR TELA.':'Entre no escritório e depois vá até um dos retângulos azuis para compartilhar sua tela.';
+ }
+ function displayCapturePolicyAllowed(){
+  // A captura pode ser bloqueada pelo site que incorpora este HTML em um iframe.
+  const policy=document.permissionsPolicy||document.featurePolicy;
+  if(policy&&typeof policy.allowsFeature==='function'){
+   try{return policy.allowsFeature('display-capture')}catch(err){console.debug('Não foi possível consultar display-capture:',err)}
+  }
+  return null;
  }
  function updateShareDock(){
   const dock=$('shareDock'),station=currentStation();
@@ -399,20 +410,23 @@ const seats=[
  async function startScreenShare(){
   if(!joined){toast('Entre no escritório primeiro.');return}
   if(localShareStream){stopScreenShare();return}
-  if(!connected){toast('Conecte-se ao multiplayer antes de compartilhar.');return}
+  if(!window.isSecureContext){toast('O compartilhamento exige HTTPS. Abra a versão segura do escritório.');return}
+  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getDisplayMedia!=='function'){
+   toast('A captura de tela não está disponível neste contexto. Abra o escritório diretamente em uma aba do Chrome ou Edge.');return;
+  }
+  if(typeof RTCPeerConnection==='undefined'){toast('Este navegador não oferece transmissão WebRTC.');return}
   const station=currentStation();
-  if(!station){toast('Aproxime-se de uma das mesas de compartilhamento.');return}
+  if(!station){toast('Você ainda não está numa estação. Mova o personagem para dentro de um retângulo azul e tente novamente.');return}
+  if(!connected){toast('Conecte-se ao multiplayer antes de compartilhar.');return}
+  if(window.top!==window.self&&displayCapturePolicyAllowed()===false){
+   toast('O site que incorporou o escritório está bloqueando a captura. Abra o escritório diretamente em uma nova aba ou habilite allow="display-capture" no iframe.');return;
+  }
   if(peers.values&&[...peers.values()].some(p=>p.stationId===station.id&&p.sharingStationId===station.id)){
    toast('Esta estação já está transmitindo. Entre nela para assistir.');return;
   }
-  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getDisplayMedia!=='function'){
-   toast('Este navegador ou dispositivo não oferece compartilhamento de tela.');return;
-  }
-  if(typeof RTCPeerConnection==='undefined'){toast('Este navegador não oferece transmissão WebRTC.');return}
-  if(!window.isSecureContext){toast('O compartilhamento exige uma página HTTPS.');return}
   screenShareBusy=true;updateShareControls();
   try{
-   // getDisplayMedia deve ser chamado diretamente após o clique do usuário.
+   // Esta chamada permanece diretamente ligada ao clique do usuário.
    const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:24},width:{ideal:1280}},audio:false});
    if(!joined||currentStation()?.id!==station.id){stream.getTracks().forEach(t=>t.stop());toast('Você saiu da estação antes de iniciar a transmissão.');return}
    localShareStream=stream;localShareStationId=station.id;player.sharingStationId=station.id;
@@ -421,10 +435,15 @@ const seats=[
    presence();event('screen-start',{stationId:station.id,state:state()});syncScreenConnections();
    toast(`Tela compartilhada na ${station.label}.`);
   }catch(err){
-   console.warn('Falha ao compartilhar tela:',err);
-   if(err&&err.name==='NotAllowedError')toast('Compartilhamento cancelado ou permissão negada.');
+   console.warn('Falha ao compartilhar tela:',err&&err.name,err&&err.message,err);
+   if(err&&err.name==='NotAllowedError'){
+    if(window.top!==window.self&&displayCapturePolicyAllowed()===false)toast('Captura bloqueada pelo iframe do site. Abra o escritório diretamente em uma nova aba.');
+    else toast('O navegador bloqueou a captura. Confira a permissão de compartilhamento ou abra o escritório fora do iframe.');
+   }
+   else if(err&&err.name==='InvalidStateError')toast('Clique novamente com esta aba em primeiro plano para abrir o seletor de tela.');
    else if(err&&err.name==='NotFoundError')toast('Nenhuma tela ou janela disponível para compartilhar.');
-   else toast('Não foi possível iniciar o compartilhamento neste navegador.');
+   else if(err&&err.name==='NotReadableError')toast('O sistema não conseguiu capturar a tela selecionada. Tente outra janela ou monitor.');
+   else toast(`Falha ao compartilhar (${err&&err.name?err.name:'erro'}). Abra o Console do navegador para ver o detalhe.`);
   }finally{screenShareBusy=false;updateShareControls()}
  }
  function stopScreenShare(message='',silent=false){
