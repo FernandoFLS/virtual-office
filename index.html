@@ -101,7 +101,7 @@ kbd{padding:3px 5px;background:#211a31;border:1px solid #51406f;border-radius:4p
 <script>
 (() => {
 'use strict';
-// V0.12.3 — editor de roupa/cor por peça e botão de notificações sincronizado.
+// V0.12.4 — assentos alinhados ao mapa e notificações suprimidas em primeiro plano.
 // ---------- Sala multiplayer ----------
 const MQTT_URL='wss://broker.emqx.io:8084/mqtt';
 const ROOM='fogaca-headquarters-reference-map-v07';
@@ -233,39 +233,46 @@ function collision(x, y) {
 
 // ---------- Pontos de interação ----------
 const seats=[
- // Sofás da área livre
+ // Bancos da área livre: ponto de ancoragem no centro dos assentos.
  {id:'lounge-seat-a',x:434,y:130,label:'Banco da área livre',kind:'sit'},
  {id:'lounge-seat-b',x:565,y:130,label:'Banco da área livre',kind:'sit'},
- // Puffs reais da sala de descanso (coordenadas conferidas no mapa original).
- // Os seis pontos ficam no centro dos puffs verdes, longe da planta e das mesas.
+ // Puffs reais da sala de descanso. Mantidos nos centros dos seis puffs verdes.
  {id:'rest-puff-top',x:382,y:368,label:'Puff central da sala de descanso',kind:'lie'},
  {id:'rest-puff-upper-left',x:335,y:409,label:'Puff da sala de descanso',kind:'lie'},
  {id:'rest-puff-upper-right',x:430,y:409,label:'Puff da sala de descanso',kind:'lie'},
  {id:'rest-puff-lower-left',x:335,y:469,label:'Puff da sala de descanso',kind:'lie'},
  {id:'rest-puff-lower-right',x:430,y:469,label:'Puff da sala de descanso',kind:'lie'},
  {id:'rest-puff-bottom',x:382,y:532,label:'Puff central da sala de descanso',kind:'lie'},
- // Copa
- {id:'copa-chair-a',x:526,y:354,label:'Mesa da copa',kind:'sit'},
- {id:'copa-chair-b',x:609,y:354,label:'Mesa da copa',kind:'sit'},
- {id:'copa-chair-c',x:526,y:550,label:'Mesa da copa',kind:'sit'},
- {id:'copa-chair-d',x:609,y:550,label:'Mesa da copa',kind:'sit'},
- // Escritório ao redor das bancadas centrais
- {id:'office-seat-a',x:770,y:328,label:'Estação compartilhada',kind:'sit'},
- {id:'office-seat-b',x:915,y:328,label:'Estação compartilhada',kind:'sit'},
- {id:'office-seat-c',x:770,y:414,label:'Estação compartilhada',kind:'sit'},
- {id:'office-seat-d',x:915,y:414,label:'Estação compartilhada',kind:'sit'},
- {id:'office-seat-e',x:770,y:502,label:'Estação compartilhada',kind:'sit'},
- {id:'office-seat-f',x:915,y:502,label:'Estação compartilhada',kind:'sit'},
- {id:'office-seat-g',x:770,y:585,label:'Estação compartilhada',kind:'sit'},
- {id:'office-seat-h',x:915,y:585,label:'Estação compartilhada',kind:'sit'},
- // Reunião
- {id:'meeting-seat-c',x:1045,y:290,label:'Mesa de reunião',kind:'sit'},
- {id:'meeting-seat-d',x:1170,y:290,label:'Mesa de reunião',kind:'sit'},
- {id:'meeting-seat-e',x:1045,y:340,label:'Mesa de reunião',kind:'sit'},
- {id:'meeting-seat-f',x:1170,y:340,label:'Mesa de reunião',kind:'sit'},
- // Projetos
- {id:'project-seat-a',x:1050,y:500,label:'Estação de projetos',kind:'sit'},
- {id:'project-seat-b',x:1166,y:500,label:'Estação de projetos',kind:'sit'},
+ // Copa: quatro cadeiras ao redor de cada uma das duas mesas.
+ {id:'copa-chair-a',x:526,y:354,label:'Copa • mesa superior, cadeira esquerda superior',kind:'sit'},
+ {id:'copa-chair-b',x:609,y:354,label:'Copa • mesa superior, cadeira direita superior',kind:'sit'},
+ {id:'copa-chair-e',x:526,y:402,label:'Copa • mesa superior, cadeira esquerda inferior',kind:'sit'},
+ {id:'copa-chair-f',x:609,y:402,label:'Copa • mesa superior, cadeira direita inferior',kind:'sit'},
+ {id:'copa-chair-c',x:526,y:550,label:'Copa • mesa inferior, cadeira esquerda superior',kind:'sit'},
+ {id:'copa-chair-d',x:609,y:550,label:'Copa • mesa inferior, cadeira direita superior',kind:'sit'},
+ {id:'copa-chair-g',x:526,y:597,label:'Copa • mesa inferior, cadeira esquerda inferior',kind:'sit'},
+ {id:'copa-chair-h',x:609,y:597,label:'Copa • mesa inferior, cadeira direita inferior',kind:'sit'},
+ // Escritório central: quatro fileiras de cadeiras em cada lado da bancada.
+ {id:'office-seat-a',x:774,y:358,label:'Estação compartilhada • lado esquerdo, fileira 1',kind:'sit'},
+ {id:'office-seat-b',x:901,y:358,label:'Estação compartilhada • lado direito, fileira 1',kind:'sit'},
+ {id:'office-seat-c',x:774,y:423,label:'Estação compartilhada • lado esquerdo, fileira 2',kind:'sit'},
+ {id:'office-seat-d',x:901,y:423,label:'Estação compartilhada • lado direito, fileira 2',kind:'sit'},
+ {id:'office-seat-e',x:774,y:488,label:'Estação compartilhada • lado esquerdo, fileira 3',kind:'sit'},
+ {id:'office-seat-f',x:901,y:488,label:'Estação compartilhada • lado direito, fileira 3',kind:'sit'},
+ {id:'office-seat-g',x:774,y:553,label:'Estação compartilhada • lado esquerdo, fileira 4',kind:'sit'},
+ {id:'office-seat-h',x:901,y:553,label:'Estação compartilhada • lado direito, fileira 4',kind:'sit'},
+ // Sala de reunião: quatro cadeiras de cada lado da mesa.
+ {id:'meeting-seat-c',x:1057,y:291,label:'Mesa de reunião • lado esquerdo, cadeira 1',kind:'sit'},
+ {id:'meeting-seat-d',x:1144,y:291,label:'Mesa de reunião • lado direito, cadeira 1',kind:'sit'},
+ {id:'meeting-seat-e',x:1057,y:323,label:'Mesa de reunião • lado esquerdo, cadeira 2',kind:'sit'},
+ {id:'meeting-seat-f',x:1144,y:323,label:'Mesa de reunião • lado direito, cadeira 2',kind:'sit'},
+ {id:'meeting-seat-a',x:1057,y:355,label:'Mesa de reunião • lado esquerdo, cadeira 3',kind:'sit'},
+ {id:'meeting-seat-b',x:1144,y:355,label:'Mesa de reunião • lado direito, cadeira 3',kind:'sit'},
+ {id:'meeting-seat-g',x:1057,y:378,label:'Mesa de reunião • lado esquerdo, cadeira 4',kind:'sit'},
+ {id:'meeting-seat-h',x:1144,y:378,label:'Mesa de reunião • lado direito, cadeira 4',kind:'sit'},
+ // Sala de projetos: duas cadeiras diante das mesas individuais.
+ {id:'project-seat-a',x:1053,y:500,label:'Estação de projetos • mesa esquerda',kind:'sit'},
+ {id:'project-seat-b',x:1150,y:500,label:'Estação de projetos • mesa direita',kind:'sit'},
 ];
  // Cada estação é uma zona retangular independente alinhada a uma mesa já existente no mapa.
  // As zonas usam os pontos de assento originais, sem alterar o desenho nem as colisões.
@@ -793,8 +800,17 @@ document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addE
    }
   }catch(err){console.warn(err);updateNotificationButton();toast('Não foi possível alterar as notificações neste navegador.')}
  }
+ function officeHasForegroundFocus(){
+  // Se o escritório está visível e com foco, o usuário já consegue ver o chat.
+  // Só usamos notificações do sistema quando a página está em segundo plano.
+  return document.visibilityState==='visible'&&document.hasFocus();
+ }
+ function handleOfficeForeground(){
+  if(officeHasForegroundFocus())closeActiveDesktopNotifications();
+  updateNotificationButton();
+ }
  function notifyIncomingChat(name,message){
-  if(!notificationsAreActive())return;
+  if(!notificationsAreActive()||officeHasForegroundFocus())return;
   try{
    const notice=new Notification(`${clean(name,18)} • Escritório`,{body:clean(message,150),tag:`office-chat-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,silent:false});
    activeDesktopNotifications.add(notice);
@@ -804,7 +820,8 @@ document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addE
   }catch(err){console.warn('Notificação não exibida:',err)}
  }
  $('notifications').addEventListener('click',toggleNotifications);
- window.addEventListener('focus',updateNotificationButton);
+ document.addEventListener('visibilitychange',handleOfficeForeground);
+ window.addEventListener('focus',handleOfficeForeground);
 
 // ---------- Chat, emotes e perfis ----------
 function addMessage(name,text,ts=Date.now(),system=false){const box=$('chat');$('empty').classList.add('hide');const row=document.createElement('div');row.className='msg'+(system?' system':'');const h=document.createElement('div');h.className='msg-head';const n=document.createElement('span');n.className='msg-name';n.textContent=system?'SYSTEM':clean(name,18);const t=document.createElement('span');t.className='msg-time';t.textContent=new Date(Number(ts)||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});const body=document.createElement('div');body.className='msg-body';body.textContent=clean(text);h.append(n,t);row.append(h,body);box.append(row);while(box.children.length>80)if(box.firstElementChild!==$('empty'))box.removeChild(box.firstElementChild);box.scrollTop=box.scrollHeight}
