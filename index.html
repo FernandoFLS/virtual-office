@@ -83,7 +83,7 @@ kbd{padding:3px 5px;background:#211a31;border:1px solid #51406f;border-radius:4p
       <div class="side-head"><strong>CHAT DO ESCRITÓRIO</strong><span id="chatState">DESCONECTADO</span></div>
       <div class="chat" id="chat"><div class="empty" id="empty">As conversas aparecerão aqui.<br>Entre no escritório e diga olá!</div></div>
       <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="180" placeholder="Escreva uma mensagem..." autocomplete="off"><button type="submit">ENVIAR</button></form>
-      <div class="tools"><button class="tool emote" data-emote="👋" aria-label="Acenar">👋</button><button class="tool emote" data-emote="❤️" aria-label="Coração">❤️</button><button class="tool emote" data-emote="😂" aria-label="Rir">😂</button><button class="tool emote" data-emote="☕" aria-label="Café">☕</button><button class="tool emote" data-emote="🎉" aria-label="Comemorar">🎉</button><button class="tool" id="poseSit" type="button">🪑 SENTAR</button><button class="tool" id="poseLie" type="button">🛏 DEITAR</button><button class="tool" id="poseStand" type="button">LEVANTAR</button><button class="tool" id="shareScreen" type="button" disabled>COMPARTILHAR TELA</button><button class="tool" id="notifications" type="button">ATIVAR NOTIFICAÇÕES</button><button class="tool" id="customize">PERSONAGEM</button></div><div class="station-hint" id="stationHint">Entre em uma das mesas de trabalho para acessar sua estação de compartilhamento.</div>
+      <div class="tools"><button class="tool emote" data-emote="👋" aria-label="Acenar">👋</button><button class="tool emote" data-emote="❤️" aria-label="Coração">❤️</button><button class="tool emote" data-emote="😂" aria-label="Rir">😂</button><button class="tool emote" data-emote="☕" aria-label="Café">☕</button><button class="tool emote" data-emote="🎉" aria-label="Comemorar">🎉</button><button class="tool" id="poseSit" type="button">🪑 SENTAR</button><button class="tool" id="poseLie" type="button">🛏 DEITAR</button><button class="tool" id="poseStand" type="button">LEVANTAR</button><button class="tool" id="shareScreen" type="button" disabled>COMPARTILHAR TELA</button><button class="tool hide" id="toggleShareAudio" type="button" aria-pressed="false">MUTAR ÁUDIO DO DISCORD</button><button class="tool" id="notifications" type="button">ATIVAR NOTIFICAÇÕES</button><button class="tool" id="customize">PERSONAGEM</button></div><div class="station-hint" id="stationHint">Entre em uma das mesas de trabalho para acessar sua estação de compartilhamento.</div>
       <div class="note">MULTIPLAYER EM TEMPO REAL · MAPA ORIGINAL INCORPORADO AO HTML</div>
     </aside>
   </div>
@@ -324,6 +324,30 @@ const seats=[
   b.disabled=screenShareBusy||!joined;
   b.title=!joined?'Entre no escritório primeiro.':localShareStream?'Encerrar compartilhamento atual.':station?`Compartilhar nesta estação: ${station.label}`:'Entre em um retângulo azul para escolher sua estação.';
   $('stationHint').textContent=station?`${station.label} selecionada. Quem estiver nesta mesma estação poderá assistir à transmissão.`:joined?'Você ainda não está dentro de uma estação azul. Entre em uma delas e clique em COMPARTILHAR TELA.':'Entre no escritório e depois vá até um dos retângulos azuis para compartilhar sua tela.';
+  const audioButton=$('toggleShareAudio');
+  const audioTracks=localShareStream?.getAudioTracks?.()||[];
+  const hasCapturedAudio=!!localShareStream&&audioTracks.length>0;
+  audioButton.classList.toggle('hide',!hasCapturedAudio);
+  if(hasCapturedAudio){
+   const muted=audioTracks.every(track=>!track.enabled);
+   audioButton.textContent=muted?'DESMUTAR ÁUDIO DO DISCORD':'MUTAR ÁUDIO DO DISCORD';
+   audioButton.classList.toggle('active',muted);
+   audioButton.setAttribute('aria-pressed',String(muted));
+   audioButton.title=muted?'Reativar o áudio capturado da tela.':'Silenciar o áudio capturado da tela.';
+  }else{
+   audioButton.classList.remove('active');
+   audioButton.setAttribute('aria-pressed','false');
+   audioButton.title='Disponível quando a captura de tela incluir áudio.';
+  }
+ }
+ function toggleScreenShareAudio(){
+  const tracks=localShareStream?.getAudioTracks?.()||[];
+  if(!tracks.length){toast('Esta transmissão não possui uma faixa de áudio capturada.');updateShareControls();return}
+  const currentlyMuted=tracks.every(track=>!track.enabled);
+  const enableAudio=currentlyMuted;
+  tracks.forEach(track=>{track.enabled=enableAudio});
+  updateShareControls();
+  toast(enableAudio?'Áudio do Discord desmutado.':'Áudio do Discord mutado.');
  }
  function displayCapturePolicyAllowed(){
   // A captura pode ser bloqueada pelo site que incorpora este HTML em um iframe.
@@ -693,6 +717,7 @@ function setCameraMode(mode){const previous=camera.mode;camera.mode=mode==='foll
  $('poseLie').addEventListener('click',()=>setFreePose('lie'));
  $('poseStand').addEventListener('click',()=>{if(!joined)return toast('Entre no escritório primeiro.');if(standUp()){refreshPoseButtons()}else toast('Seu personagem já está em pé.')});
  $('shareScreen').addEventListener('click',()=>{if(localShareStream)stopScreenShare();else startScreenShare()});
+ $('toggleShareAudio').addEventListener('click',toggleScreenShareAudio);
  $('shareWithoutAudio').addEventListener('click',()=>beginScreenShare(false));
  $('shareWithAudio').addEventListener('click',()=>beginScreenShare(true));
  $('cancelShareAudio').addEventListener('click',()=>{pendingShareStationId=null;$('shareAudioModal').classList.add('hidden')});
