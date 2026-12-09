@@ -56,7 +56,7 @@ const MQTT_URL='wss://broker.emqx.io:8084/mqtt';
 const ROOM='fogaca-headquarters-reference-map-v07';
 const BASE=`fogaca-dev/virtual-office/${ROOM}`;
 const PRESENCE=`${BASE}/presence`, EVENTS=`${BASE}/events`;
-const HEARTBEAT=2500, TIMEOUT=10500, PLAYER_RADIUS=10;
+const HEARTBEAT=2500, TIMEOUT=10500;
 const id=(crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random()}`).replace(/[^a-zA-Z0-9]/g,'').slice(0,28);
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -88,49 +88,59 @@ function sendMove(force=false){const now=Date.now();if(!connected||(!force&&now-
 function leave(){if(!client||!connected)return;try{event('leave',{name:player.name});client.publish(`${PRESENCE}/${player.id}`,'',{qos:1,retain:true});client.end(false)}catch(e){console.warn(e)}}
 window.addEventListener('beforeunload',leave);
 
-// ---------- Mapa original e colisões ----------
-// A imagem é usada como textura integral, sem reconstruir nem redesenhar seus móveis.
-// As zonas de piso abaixo limitam a circulação aos cômodos e às portas abertas da planta.
-const walkZones=[
- [38,62,254,120],       // fábrica superior
- [38,190,254,456],      // fábrica inferior
- [303,63,362,119],      // área livre interna
- [303,190,164,345],     // descanso
- [303,542,164,112],     // banheiro esquerdo
- [472,190,194,462],     // copa
- [674,62,330,120],      // cozinha
- [674,190,333,462],     // escritório
- [1008,190,194,196],    // reunião
- [1008,392,194,185],    // projetos
- [1008,581,194,73],     // banheiro direito
- [1010,88,294,564],     // varanda externa
- // Passagens desenhadas com portas abertas na imagem.
- [286,105,32,105],[451,226,40,72],[470,164,42,62],[650,130,42,80],[650,225,42,80],[990,245,38,72],
- [990,408,38,62],[1075,378,70,30],[1075,568,70,27],[995,85,38,78]
-];
-// Colisões aproximadas de móveis grandes: paredes ficam bloqueadas pela ausência
-// de piso caminhável; estas caixas evitam atravessar os principais móveis.
-const furniture=[
- // Fábrica: caixas, bancadas e maquinaria
- [42,105,40,73],[102,100,83,50],[43,510,43,50],[42,571,125,47],[250,334,34,45],[249,432,36,53],[248,550,40,91],
- // Lounge / área livre
- [382,104,219,40],[318,206,120,40],[340,370,95,80],[369,432,42,42],
- // Cozinha
- [674,63,117,52],[796,88,42,93],[833,110,38,85],[935,90,62,75],
- // Copa: mesas e cadeiras em volta
- [531,308,73,117],[542,486,73,118],[483,226,56,45],[543,220,44,45],[606,220,49,55],
- // Escritório: estante / bebedouros / ilha de trabalho
- [681,210,45,77],[901,207,32,64],[786,289,116,315],
- // Sala de reunião
- [1080,227,78,147],[1025,199,48,27],[1157,199,36,30],
- // Projetos
- [1032,416,154,82],[1110,512,57,49],
- // Varanda: bancos, jardineiras e vasos
- [1098,104,70,40],[1275,312,28,67],[1271,483,31,70]
-];
-function inRect(x,y,r){return x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]}
-function isWalkable(x,y){return walkZones.some(r=>inRect(x,y,r))}
-function collision(x,y){if(!isWalkable(x,y)||x<28||x>1314||y<55||y>700)return true;for(const [a,b,w,h] of furniture){if(x>a-PLAYER_RADIUS&&x<a+w+PLAYER_RADIUS&&y>b-PLAYER_RADIUS&&y<b+h+PLAYER_RADIUS)return true}return false}
+// ---------- Mapa original e hitbox baseada na marcação vermelha ----------
+// A imagem abaixo foi criada diretamente da máscara vermelha enviada pelo usuário.
+// Somente os pixels vermelhos da máscara bloqueiam a passagem. Todo pixel transparente
+// continua caminhável; portanto, as portas e áreas não pintadas ficam abertas.
+const PLAYER_RADIUS = 10;
+const HITBOX_WIDTH = 848;
+const HITBOX_HEIGHT = 474;
+const hitboxImage = new Image();
+const hitboxCanvas = document.createElement('canvas');
+hitboxCanvas.width = HITBOX_WIDTH;
+hitboxCanvas.height = HITBOX_HEIGHT;
+const hitboxCtx = hitboxCanvas.getContext('2d', { willReadFrequently: true });
+let hitboxAlpha = null;
+let hitboxReady = false;
+hitboxImage.onload = () => {
+  hitboxCtx.clearRect(0, 0, HITBOX_WIDTH, HITBOX_HEIGHT);
+  hitboxCtx.drawImage(hitboxImage, 0, 0, HITBOX_WIDTH, HITBOX_HEIGHT);
+  const pixels = hitboxCtx.getImageData(0, 0, HITBOX_WIDTH, HITBOX_HEIGHT).data;
+  hitboxAlpha = new Uint8Array(HITBOX_WIDTH * HITBOX_HEIGHT);
+  for (let i = 0, p = 3; i < hitboxAlpha.length; i++, p += 4) hitboxAlpha[i] = pixels[p];
+  hitboxReady = true;
+};
+hitboxImage.onerror = () => {
+  console.error('Não foi possível carregar a máscara de colisão incorporada.');
+  toast('Erro ao carregar a hitbox. Recarregue a página.');
+};
+hitboxImage.src = 'data:image/png;base64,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';
+
+function isBlockedByRedMask(x, y) {
+  // Coordenadas idênticas à transformação aplicada ao mapa de 1344×756 no canvas.
+  const mx = Math.floor((x / 1344) * HITBOX_WIDTH);
+  const my = Math.floor((y / 756) * HITBOX_HEIGHT);
+  if (mx < 0 || mx >= HITBOX_WIDTH || my < 0 || my >= HITBOX_HEIGHT) return true;
+  return hitboxAlpha[(my * HITBOX_WIDTH) + mx] > 127;
+}
+
+function collision(x, y) {
+  // Não permite movimento antes de a máscara local estar pronta, evitando atravessar
+  // paredes no primeiro instante de carregamento.
+  if (!hitboxReady || !hitboxAlpha) return true;
+
+  // Verifica a área ocupada pelos pés do personagem (círculo de 10 px), e não só o centro.
+  // Isso impede que o sprite atravesse cantos das áreas vermelhas.
+  const radius = PLAYER_RADIUS;
+  for (let oy = -radius; oy <= radius; oy += 3) {
+    for (let ox = -radius; ox <= radius; ox += 3) {
+      if ((ox * ox + oy * oy) <= (radius * radius) && isBlockedByRedMask(x + ox, y + oy)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 // ---------- Pontos de interação ----------
 const seats=[
