@@ -3,1276 +3,831 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090710">
 <title>FOGAÇA.DEV // Virtual Office</title>
-
-<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
-
-:root {
-    --bg:#090710;
-    --panel:#100d1a;
-    --purple:#8B5CF6;
-    --purple-light:#A78BFA;
-    --cyan:#67E8F9;
-    --white:#F5F3FF;
-    --muted:#AAA3BC;
-    --border:rgba(139,92,246,.3);
-}
-
-* { box-sizing:border-box; }
-
-body {
-    margin:0;
-    background:var(--bg);
-    color:var(--white);
-    font-family:Inter,sans-serif;
-    min-height:100vh;
-    overflow-x:hidden;
-}
-
-header {
-    height:65px;
-    padding:0 4%;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    border-bottom:1px solid var(--border);
-    background:#0c0914;
-}
-
-.logo {
-    font-family:'Share Tech Mono',monospace;
-    font-size:17px;
-    letter-spacing:2px;
-}
-
-.logo span { color:var(--purple-light); }
-
-.status {
-    font-family:'Share Tech Mono',monospace;
-    font-size:11px;
-    color:var(--muted);
-}
-
-.status-dot {
-    display:inline-block;
-    width:8px;
-    height:8px;
-    border-radius:50%;
-    background:#eab308;
-    margin-right:7px;
-}
-
-.status.online .status-dot {
-    background:#4ade80;
-    box-shadow:0 0 10px #4ade80;
-}
-
-main {
-    max-width:1450px;
-    margin:auto;
-    padding:25px 20px;
-}
-
-.top {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:15px;
-    margin-bottom:20px;
-    flex-wrap:wrap;
-}
-
-h1 {
-    font-family:'Barlow Condensed',sans-serif;
-    font-size:34px;
-    margin:0;
-    letter-spacing:1px;
-}
-
-.subtitle {
-    color:var(--muted);
-    font-size:12px;
-    margin-top:5px;
-}
-
-.online-count {
-    color:var(--cyan);
-    font-family:'Share Tech Mono',monospace;
-    font-size:12px;
-}
-
-.office {
-    border:1px solid var(--border);
-    border-radius:12px;
-    overflow:hidden;
-    background:var(--panel);
-    box-shadow:0 15px 60px #0008;
-}
-
-.toolbar {
-    height:43px;
-    padding:0 15px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    font-family:'Share Tech Mono',monospace;
-    font-size:11px;
-    color:var(--muted);
-    border-bottom:1px solid var(--border);
-}
-
-.toolbar strong { color:var(--purple-light); }
-
-.canvas-wrap {
-    width:100%;
-    overflow:hidden;
-    background:#e9e1d5;
-}
-
-canvas {
-    display:block;
-    width:100%;
-    height:auto;
-    image-rendering:pixelated;
-    touch-action:none;
-}
-
-.controls {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:13px 16px;
-    gap:15px;
-    flex-wrap:wrap;
-    font-size:11px;
-    color:var(--muted);
-    border-top:1px solid var(--border);
-}
-
-kbd {
-    background:#211a31;
-    border:1px solid #51406f;
-    border-radius:4px;
-    padding:3px 6px;
-    color:white;
-}
-
-.footer-note {
-    font-family:'Share Tech Mono',monospace;
-    color:#827991;
-}
-
-.modal {
-    position:fixed;
-    inset:0;
-    z-index:10;
-    background:#080610ed;
-    backdrop-filter:blur(10px);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:20px;
-}
-
-.modal-content {
-    background:linear-gradient(145deg,#191229,#0e0b17);
-    border:1px solid var(--border);
-    border-radius:15px;
-    padding:35px;
-    width:100%;
-    max-width:410px;
-    box-shadow:0 20px 80px #000b;
-}
-
-.modal-content small {
-    color:var(--cyan);
-    font-family:'Share Tech Mono',monospace;
-    letter-spacing:2px;
-}
-
-.modal-content h2 {
-    font-family:'Barlow Condensed',sans-serif;
-    font-size:34px;
-    margin:15px 0 5px;
-}
-
-.modal-content p {
-    color:var(--muted);
-    font-size:13px;
-    line-height:1.6;
-    margin-bottom:22px;
-}
-
-input {
-    width:100%;
-    padding:14px;
-    border-radius:7px;
-    border:1px solid #51406f;
-    background:#090710;
-    color:white;
-    outline:none;
-    font-size:15px;
-}
-
-input:focus { border-color:var(--purple-light); }
-
-button {
-    border:0;
-    border-radius:7px;
-    background:linear-gradient(90deg,var(--purple),var(--purple-light));
-    color:#100b1b;
-    font-weight:800;
-    cursor:pointer;
-}
-
-.enter-button {
-    width:100%;
-    padding:15px;
-    margin-top:12px;
-}
-
-button:hover { filter:brightness(1.15); }
-
-.hidden { display:none !important; }
-
-.mobile-controls {
-    display:none;
-    justify-content:center;
-    gap:8px;
-    padding:12px;
-    background:#100d1a;
-}
-
-.dpad {
-    display:grid;
-    grid-template-columns:repeat(3,48px);
-    grid-template-rows:repeat(2,42px);
-    gap:5px;
-}
-
-.dpad button {
-    background:#211a31;
-    color:white;
-    border:1px solid var(--border);
-    font-size:19px;
-}
-
-.dpad button:active { background:var(--purple); }
-
-@media(max-width:700px) {
-    main { padding:18px 9px; }
-    h1 { font-size:27px; }
-    header { padding:0 14px; }
-    .logo { font-size:13px; }
-    .toolbar { font-size:9px; }
-    .mobile-controls { display:flex; }
-    .controls { font-size:10px; }
-}
+:root{--bg:#090710;--panel:#100d1a;--panel2:#151022;--purple:#8B5CF6;--purple2:#A78BFA;--lilac:#C4B5FD;--cyan:#67E8F9;--white:#F5F3FF;--muted:#AAA3BC;--border:rgba(139,92,246,.30);--green:#4ade80;--red:#fb7185}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#271a43 0%,#090710 55%);color:var(--white);font-family:Inter,system-ui,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.topbar{height:62px;padding:0 clamp(14px,3vw,42px);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#0c0914;border-bottom:1px solid var(--border)}
+.brand{font:700 16px 'Share Tech Mono',monospace;letter-spacing:1.3px;white-space:nowrap}.brand span{color:var(--purple2)}
+.status{font:11px 'Share Tech Mono',monospace;color:var(--muted);display:flex;align-items:center;gap:8px;text-align:right}.dot{height:8px;width:8px;border-radius:50%;background:#f59e0b;flex:none}.status.online .dot{background:var(--green);box-shadow:0 0 10px var(--green)}.status.error .dot{background:var(--red)}
+main{width:min(1500px,100%);margin:auto;padding:22px clamp(10px,2vw,26px) 26px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:2px 3px 15px;flex-wrap:wrap}h1{font:800 clamp(25px,3vw,36px)/1 'Barlow Condensed',sans-serif;letter-spacing:.8px;margin:0}.subtitle{font-size:12px;color:var(--muted);margin-top:7px}.online-count{font:12px 'Share Tech Mono',monospace;color:var(--cyan);white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:12px;align-items:stretch}
+.game-panel,.side-panel{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:var(--panel);box-shadow:0 18px 65px #0007}
+.panelbar{height:42px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#100d1a;border-bottom:1px solid var(--border);font:10px 'Share Tech Mono',monospace;color:var(--muted)}.panelbar strong{color:var(--purple2);font-weight:400}.room-label{color:var(--cyan);text-align:right}
+.canvas-wrap{position:relative;background:#e9e1d5;line-height:0}canvas{display:block;width:100%;height:auto;aspect-ratio:1200/760;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.game-footer{min-height:44px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border);font-size:10px;color:var(--muted)}kbd{font:10px 'Share Tech Mono',monospace;color:#eee7ff;background:#211a31;border:1px solid #51406f;border-radius:4px;padding:3px 6px}.hint{font:10px 'Share Tech Mono',monospace;color:#8f879f}
+.side-panel{display:flex;flex-direction:column;min-height:100%}.side-head{padding:13px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}.side-head strong{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:1px}.side-head span{font:10px 'Share Tech Mono',monospace;color:var(--muted)}
+.chat-list{height:385px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}.chat-empty{margin:auto;text-align:center;color:#827991;font-size:12px;line-height:1.6;max-width:220px}.message{font-size:11px;line-height:1.5;overflow-wrap:anywhere}.message-head{display:flex;align-items:center;gap:7px;margin-bottom:2px}.message-name{font-weight:800;color:var(--lilac)}.message-time{font:9px 'Share Tech Mono',monospace;color:#766e86}.message-body{color:#e8e2f5;padding-left:1px}.message.system .message-body{color:var(--cyan);font-style:italic}
+.chat-form{padding:11px;border-top:1px solid var(--border);display:flex;gap:7px}.chat-form input{min-width:0;flex:1;background:#090710;border:1px solid #3f3159;border-radius:7px;padding:10px;color:white;font-size:11px;outline:none}.chat-form input:focus,.field input:focus,.field select:focus{border-color:var(--purple2)}.send{padding:0 13px;border:0;border-radius:7px;background:var(--purple);color:white;font-weight:800;font-size:12px}
+.quick-actions{padding:10px 11px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px}.tool-btn,.emote-btn{border:1px solid #4a3967;background:#1a1428;color:#e8e0fa;border-radius:7px;padding:8px 9px;font-size:10px}.tool-btn:hover,.emote-btn:hover{border-color:var(--purple2);background:#261b3e}.emote-btn{font-size:16px;padding:5px 9px}.side-note{margin-top:auto;border-top:1px solid var(--border);padding:9px 12px;color:#80778e;font:9px/1.5 'Share Tech Mono',monospace}
+.mobile-pad{display:none;padding:10px;justify-content:center;gap:6px;background:#100d1a;border-top:1px solid var(--border)}.pad-grid{display:grid;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,38px);gap:5px}.pad-grid button{border:1px solid var(--border);border-radius:6px;background:#211a31;color:white;font-size:16px;touch-action:none}.pad-grid button:active{background:var(--purple)}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:#07050de8;backdrop-filter:blur(9px)}.modal.hidden{display:none}.dialog{width:min(460px,100%);max-height:min(90vh,850px);overflow:auto;background:linear-gradient(145deg,#1b142b,#0e0b17);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 25px 90px #000b}.dialog.wide{width:min(560px,100%)}.eyebrow{font:10px 'Share Tech Mono',monospace;letter-spacing:1.5px;color:var(--cyan)}.dialog h2{font:800 31px/1 'Barlow Condensed',sans-serif;margin:10px 0 8px;letter-spacing:.6px}.dialog p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 17px}.field{display:flex;flex-direction:column;gap:6px;margin:11px 0}.field label{font:10px 'Share Tech Mono',monospace;color:#bcb1d0;text-transform:uppercase}.field input,.field select{width:100%;background:#090710;border:1px solid #4a3967;border-radius:7px;padding:10px 11px;color:white;outline:none;font-size:12px}.color-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.color-row input{height:38px;padding:3px;cursor:pointer}.button-row{display:flex;gap:8px;margin-top:17px}.primary,.secondary,.danger{padding:11px 13px;border-radius:7px;font-size:11px;font-weight:800}.primary{border:0;background:linear-gradient(90deg,var(--purple),var(--purple2));color:#100b1b;flex:1}.secondary{border:1px solid #594775;background:#211a31;color:white}.danger{border:1px solid #73334a;background:#301523;color:#ffc6d1}.profile-card{display:flex;align-items:center;gap:13px;padding:13px;background:#100d1a;border:1px solid var(--border);border-radius:9px;margin:14px 0}.profile-avatar{width:58px;height:58px;border-radius:12px;background:#241a38;display:grid;place-items:center;font-size:30px}.profile-details{min-width:0}.profile-details strong{display:block;font-size:14px}.profile-details span{display:block;font-size:10px;color:var(--muted);margin-top:4px}.profile-info{font-size:12px;line-height:1.7;color:#d8d0e7}.profile-info b{color:var(--lilac)}.notice{margin:12px 0 0;padding:9px 10px;border:1px solid #66522a;border-radius:7px;background:#261f12;color:#e9d5a4;font:10px/1.5 'Share Tech Mono',monospace}.toast{position:fixed;z-index:30;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 14px;max-width:calc(100% - 30px);border:1px solid var(--border);border-radius:8px;background:#171126;color:white;font-size:11px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.hide{display:none!important}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr) 270px}.chat-list{height:320px}}
+@media(max-width:760px){main{padding:15px 8px 20px}.layout{grid-template-columns:1fr}.side-panel{min-height:0}.chat-list{height:190px}.mobile-pad{display:flex}.game-footer{font-size:9px}.topbar{height:56px}.brand{font-size:12px}.status{font-size:9px}.dialog{padding:18px}}
 </style>
 </head>
-
 <body>
-
-<header>
-    <div class="logo">FOGAÇA<span>.DEV</span> // VIRTUAL OFFICE</div>
-    <div class="status" id="connectionStatus">
-        <span class="status-dot"></span>
-        CONNECTING...
-    </div>
+<header class="topbar">
+  <div class="brand">FOGAÇA<span>.DEV</span> // VIRTUAL OFFICE</div>
+  <div class="status" id="connectionStatus"><span class="dot"></span><span id="connectionText">INICIANDO...</span></div>
 </header>
-
 <main>
-
-    <div class="top">
-        <div>
-            <h1>O ESCRITÓRIO ESTÁ ABERTO.</h1>
-            <div class="subtitle">
-                Entre, explore, encontre pessoas e compartilhe o mesmo espaço.
-            </div>
-        </div>
-
-        <div class="online-count" id="onlineCount">
-            01 PESSOA ONLINE
-        </div>
-    </div>
-
-    <section class="office">
-
-        <div class="toolbar">
-            <span>MAP: <strong>MAIN_OFFICE</strong></span>
-            <span id="roomStatus">INITIALIZING...</span>
-        </div>
-
-        <div class="canvas-wrap">
-            <canvas id="game" width="1050" height="620"></canvas>
-        </div>
-
-        <div class="mobile-controls">
-            <div class="dpad">
-                <div></div>
-                <button data-key="ArrowUp">↑</button>
-                <div></div>
-                <button data-key="ArrowLeft">←</button>
-                <button data-key="ArrowDown">↓</button>
-                <button data-key="ArrowRight">→</button>
-            </div>
-        </div>
-
-        <div class="controls">
-            <div>
-                MOVIMENTAÇÃO:
-                <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>
-                OU SETAS
-            </div>
-            <div class="footer-note">
-                MULTIPLAYER // REAL-TIME NETWORK
-            </div>
-        </div>
-
+  <div class="intro">
+    <div><h1>O ESCRITÓRIO ESTÁ ABERTO.</h1><div class="subtitle">Encontre pessoas, explore os ambientes e compartilhe um espaço virtual.</div></div>
+    <div class="online-count" id="onlineCount">00 PESSOAS ONLINE</div>
+  </div>
+  <div class="layout">
+    <section class="game-panel">
+      <div class="panelbar"><span>MAP: <strong>FOGACA_HEADQUARTERS</strong></span><span class="room-label" id="roomLabel">AGUARDANDO ENTRADA</span></div>
+      <div class="canvas-wrap"><canvas id="world" width="1200" height="760" aria-label="Escritório virtual 2D. Use as setas ou WASD para caminhar."></canvas></div>
+      <div class="mobile-pad"><div class="pad-grid"><span></span><button data-key="ArrowUp">↑</button><span></span><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div></div>
+      <div class="game-footer"><span>MOVER <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> OU <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> · INTERAGIR <kbd>E</kbd></span><span class="hint">CLIQUE EM ALGUÉM PARA VER O PERFIL</span></div>
     </section>
-
+    <aside class="side-panel">
+      <div class="side-head"><strong>CHAT DO ESCRITÓRIO</strong><span id="chatState">AGUARDANDO</span></div>
+      <div class="chat-list" id="chatList"><div class="chat-empty" id="chatEmpty">As conversas aparecem aqui.<br>Envie uma mensagem para começar!</div></div>
+      <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="180" autocomplete="off" placeholder="Escreva uma mensagem..." aria-label="Mensagem"><button class="send" type="submit">ENVIAR</button></form>
+      <div class="quick-actions">
+        <button class="tool-btn" id="interactButton" title="Interagir com o objeto mais próximo">[E] INTERAGIR</button>
+        <button class="tool-btn" id="profileButton">MEU PERFIL</button>
+        <button class="emote-btn" data-emote="👋" title="Acenar">👋</button>
+        <button class="emote-btn" data-emote="❤️" title="Coração">❤️</button>
+        <button class="emote-btn" data-emote="😂" title="Rir">😂</button>
+        <button class="emote-btn" data-emote="🎉" title="Comemorar">🎉</button>
+        <button class="emote-btn" data-emote="💡" title="Ideia">💡</button>
+      </div>
+      <div class="side-note">REDE SOCIAL EXPERIMENTAL · NÃO COMPARTILHE DADOS SENSÍVEIS NESTE AMBIENTE PÚBLICO.</div>
+    </aside>
+  </div>
 </main>
 
-<div class="modal" id="welcome">
-    <form class="modal-content" id="joinForm">
-
-        <small>WELCOME TO THE NETWORK</small>
-
-        <h2>ENTRE NO ESCRITÓRIO.</h2>
-
-        <p>
-            Escolha seu nome, prepare seu personagem e entre
-            para conhecer as pessoas que estão por aqui.
-        </p>
-
-        <input
-            id="playerName"
-            maxlength="18"
-            placeholder="Digite seu nome..."
-            autocomplete="nickname"
-            required
-        >
-
-        <button class="enter-button" type="submit">
-            ENTRAR NO ESCRITÓRIO →
-        </button>
-
-        <p style="font-size:10px;margin-bottom:0;margin-top:15px;">
-            Sem cadastro. Sem senha. Apenas entre e aproveite.
-        </p>
-
-    </form>
+<!-- Entrada e criação inicial do avatar -->
+<div class="modal" id="welcomeModal">
+  <form class="dialog wide" id="welcomeForm">
+    <div class="eyebrow">WELCOME TO THE NETWORK // V0.4</div>
+    <h2>ENTRE NO ESCRITÓRIO.</h2>
+    <p>Escolha seu nome e monte uma primeira versão do seu personagem. Você não precisa criar uma conta.</p>
+    <div class="field"><label for="joinName">Como quer ser chamado?</label><input id="joinName" maxlength="18" autocomplete="nickname" placeholder="Seu nome" required></div>
+    <div class="field"><label for="joinAvatar">Tipo de personagem</label><select id="joinAvatar"><option value="human">Clássico</option><option value="business">Profissional</option><option value="gamer">Gamer</option><option value="robot">Robô</option><option value="astronaut">Astronauta</option></select></div>
+    <div class="color-row">
+      <div class="field"><label for="joinSkin">Pele</label><input type="color" id="joinSkin" value="#e7b58f"></div>
+      <div class="field"><label for="joinHair">Cabelo</label><input type="color" id="joinHair" value="#49334a"></div>
+      <div class="field"><label for="joinShirt">Roupa</label><input type="color" id="joinShirt" value="#8b7cf6"></div>
+    </div>
+    <div class="field"><label for="joinAccessory">Acessório</label><select id="joinAccessory"><option value="none">Nenhum</option><option value="glasses">Óculos</option><option value="headphones">Fone de ouvido</option><option value="cap">Boné</option><option value="halo">Aurora / halo</option></select></div>
+    <button class="primary" type="submit">ENTRAR NO ESCRITÓRIO →</button>
+    <div class="notice">A conexão multiplayer usa um broker MQTT público para demonstração. O nome e as mensagens enviados na sala podem ser vistos por outras pessoas conectadas ao mesmo tópico.</div>
+  </form>
 </div>
 
+<!-- Personalização posterior -->
+<div class="modal hidden" id="customModal">
+  <form class="dialog wide" id="customForm">
+    <div class="eyebrow">AVATAR CONFIGURATION</div><h2>PERSONALIZE SEU PERSONAGEM.</h2>
+    <p>As alterações aparecem no escritório e são compartilhadas com os outros visitantes.</p>
+    <div class="field"><label for="editName">Nome</label><input id="editName" maxlength="18" required></div>
+    <div class="field"><label for="editAvatar">Tipo de personagem</label><select id="editAvatar"><option value="human">Clássico</option><option value="business">Profissional</option><option value="gamer">Gamer</option><option value="robot">Robô</option><option value="astronaut">Astronauta</option></select></div>
+    <div class="color-row"><div class="field"><label for="editSkin">Pele</label><input type="color" id="editSkin"></div><div class="field"><label for="editHair">Cabelo</label><input type="color" id="editHair"></div><div class="field"><label for="editShirt">Roupa</label><input type="color" id="editShirt"></div></div>
+    <div class="field"><label for="editAccessory">Acessório</label><select id="editAccessory"><option value="none">Nenhum</option><option value="glasses">Óculos</option><option value="headphones">Fone de ouvido</option><option value="cap">Boné</option><option value="halo">Aurora / halo</option></select></div>
+    <div class="button-row"><button class="secondary" type="button" data-close="customModal">CANCELAR</button><button class="primary" type="submit">SALVAR PERSONAGEM</button></div>
+  </form>
+</div>
+
+<!-- Perfil de qualquer visitante -->
+<div class="modal hidden" id="profileModal">
+  <div class="dialog">
+    <div class="eyebrow">VISITOR PROFILE</div><h2>PERFIL DO VISITANTE.</h2>
+    <div class="profile-card"><div class="profile-avatar" id="profileEmoji">🧑</div><div class="profile-details"><strong id="profileName">Visitante</strong><span id="profileType">Personagem clássico</span></div></div>
+    <div class="profile-info" id="profileInfo"></div>
+    <div class="button-row"><button class="secondary" type="button" data-close="profileModal">FECHAR</button><button class="primary hide" id="editMyProfile" type="button">EDITAR MEU AVATAR</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
+(() => {
+'use strict';
 
-// ======================================================
-// 1. CONFIGURAÇÕES GERAIS
-// ======================================================
+// =========================================================
+// CONFIGURAÇÃO DA SALA E DO MULTIPLAYER
+// =========================================================
+// O broker é público e serve para protótipos. Para um produto
+// público/estável, migre para um broker próprio com autenticação.
+const MQTT_URL = 'wss://broker.emqx.io:8084/mqtt';
+const ROOM_ID = 'fogaca-dev-office-v04-main';
+const ROOT_TOPIC = `fogaca-dev/virtual-office/${ROOM_ID}`;
+const EVENTS_TOPIC = `${ROOT_TOPIC}/events`;
+const PRESENCE_TOPIC = `${ROOT_TOPIC}/presence`;
+const PRESENCE_WILDCARD = `${PRESENCE_TOPIC}/+`;
+const HEARTBEAT_MS = 2500;
+const PEER_TIMEOUT_MS = 11000;
+const MOVE_BROADCAST_MS = 75;
+const MAX_CHAT_MESSAGES = 80;
+const WORLD_W = 1200;
+const WORLD_H = 760;
 
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const canvas = document.getElementById('world');
+const ctx = canvas.getContext('2d');
+const $ = id => document.getElementById(id);
+const clientId = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`).replace(/[^a-zA-Z0-9]/g,'').slice(0,30);
 
-const WIDTH = canvas.width;
-const HEIGHT = canvas.height;
-
-const statusElement = document.getElementById("connectionStatus");
-const roomStatus = document.getElementById("roomStatus");
-const onlineCount = document.getElementById("onlineCount");
-
-const welcome = document.getElementById("welcome");
-const playerNameInput = document.getElementById("playerName");
-
-const PLAYER_ID = crypto.randomUUID();
-
-// Sala compartilhada por todos os visitantes.
-// Troque o nome abaixo se quiser criar outro escritório.
-const ROOM = "fogaca-dev-virtual-office-public-v1";
-
-// Broker MQTT público com conexão WebSocket.
-// Não exige cadastro ou chave de API.
-const MQTT_URL = "wss://broker.emqx.io:8084/mqtt";
-
-const TOPIC = `virtual-office/${ROOM}/players`;
-
-const PLAYER_COLORS = [
-    "#f5a65b",
-    "#8b7cf6",
-    "#57b7a8",
-    "#e77eaa",
-    "#70a5e8",
-    "#d5a94e",
-    "#ef7777"
-];
-
-const HAIR_COLORS = [
-    "#49334a",
-    "#24202c",
-    "#8a593b",
-    "#d5a34d",
-    "#eeeeee",
-    "#a34d68"
-];
-
-let player = {
-    id: PLAYER_ID,
-    name: "",
-    x: 520,
-    y: 565,
-    color: PLAYER_COLORS[Math.floor(Math.random() * PLAYER_COLORS.length)],
-    hair: HAIR_COLORS[Math.floor(Math.random() * HAIR_COLORS.length)],
-    direction: "down"
-};
-
-let players = new Map();
-let keys = new Set();
-
-let mqttClient = null;
+let client = null;
 let connected = false;
 let joined = false;
+let peers = new Map();
+let keys = new Set();
+let lastMoveSent = 0;
+let lastHeartbeat = 0;
+let toastTimer = null;
+let selectedProfileId = null;
+let lastChatSent = 0;
+let localLastInteraction = 'Explorando o escritório';
+let localActionUntil = 0;
 
-let lastUpdate = 0;
-let lastPresence = 0;
+const player = {
+  id: clientId, name: '', x: 590, y: 600,
+  avatar: 'human', skin: '#e7b58f', hair: '#49334a',
+  shirt: '#8b7cf6', accessory: 'none',
+  sitting: false, seatId: null, emote: '', emoteUntil: 0,
+  action: 'Explorando o escritório', actionUntil: 0,
+  lastSeen: Date.now()
+};
 
-const SPEED = 3;
+const AVATAR_NAMES = {
+  human: 'Personagem clássico', business: 'Profissional', gamer: 'Gamer',
+  robot: 'Robô', astronaut: 'Astronauta'
+};
+const AVATAR_EMOJI = {
+  human: '🧑', business: '👔', gamer: '🎮', robot: '🤖', astronaut: '🧑‍🚀'
+};
 
-// ======================================================
-// 2. CONEXÃO MULTIPLAYER
-// ======================================================
-
-function updateStatus(message, online = false) {
-
-    statusElement.innerHTML =
-        `<span class="status-dot"></span>${message}`;
-
-    statusElement.classList.toggle("online", online);
-
-    roomStatus.textContent = online
-        ? "CONNECTED // LIVE"
-        : "CONNECTING...";
+function safeText(value, max = 180) {
+  return String(value ?? '').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
+}
+function validHex(value, fallback) {
+  return /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
+}
+function setStatus(text, state = 'connecting') {
+  $('connectionText').textContent = text;
+  $('connectionStatus').classList.toggle('online', state === 'online');
+  $('connectionStatus').classList.toggle('error', state === 'error');
+  $('chatState').textContent = state === 'online' ? 'AO VIVO' : state === 'error' ? 'SEM CONEXÃO' : 'CONECTANDO';
+}
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+}
+function currentRoom(x = player.x, y = player.y) {
+  if (y < 225 && x < 290) return 'Recepção';
+  if (y < 335 && x >= 290 && x < 675) return 'Escritório aberto';
+  if (y < 240 && x >= 675 && x < 920) return 'Sala de reunião A';
+  if (y < 240 && x >= 920) return 'Sala de reunião B';
+  if (y >= 205 && y < 535 && x < 290) return 'Lounge';
+  if (y >= 335 && y < 535 && x >= 290 && x < 675) return 'Copa';
+  if (y >= 240 && y < 535 && x >= 675 && x < 920) return 'Estúdio';
+  if (y >= 240 && y < 535 && x >= 920) return 'Espaço colaborativo';
+  return 'Jardim';
+}
+function snapshot() {
+  return {
+    id: player.id, name: player.name,
+    x: Math.round(player.x), y: Math.round(player.y),
+    avatar: player.avatar, skin: player.skin, hair: player.hair,
+    shirt: player.shirt, accessory: player.accessory,
+    sitting: player.sitting, seatId: player.seatId,
+    action: player.action, actionUntil: player.actionUntil,
+    emote: player.emote, emoteUntil: player.emoteUntil,
+    room: currentRoom(), ts: Date.now()
+  };
+}
+function cleanPeerState(data) {
+  if (!data || typeof data !== 'object' || !data.id || data.id === player.id) return null;
+  const ts = Number(data.ts || data.timestamp || 0);
+  if (!Number.isFinite(ts) || Date.now() - ts > PEER_TIMEOUT_MS * 2 || ts - Date.now() > 30000) return null;
+  const x = Number(data.x), y = Number(data.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > WORLD_W || y < 0 || y > WORLD_H) return null;
+  return {
+    id: safeText(data.id, 40), name: safeText(data.name || 'Visitante', 18),
+    x, y, avatar: AVATAR_NAMES[data.avatar] ? data.avatar : 'human',
+    skin: validHex(data.skin, '#e7b58f'), hair: validHex(data.hair, '#49334a'),
+    shirt: validHex(data.shirt, '#8b7cf6'),
+    accessory: ['none','glasses','headphones','cap','halo'].includes(data.accessory) ? data.accessory : 'none',
+    sitting: !!data.sitting, seatId: safeText(data.seatId || '', 50),
+    action: safeText(data.action || 'Explorando o escritório', 60),
+    actionUntil: Number(data.actionUntil || 0),
+    emote: safeText(data.emote || '', 8), emoteUntil: Number(data.emoteUntil || 0),
+    room: safeText(data.room || currentRoom(x,y), 40),
+    ts, lastSeen: Date.now()
+  };
+}
+function publish(topic, payload, options = {}) {
+  if (!client || !connected) return false;
+  try {
+    client.publish(topic, typeof payload === 'string' ? payload : JSON.stringify(payload), {
+      qos: options.qos ?? 0, retain: !!options.retain
+    });
+    return true;
+  } catch (error) {
+    console.warn('Falha ao publicar MQTT:', error);
+    return false;
+  }
+}
+function publishPresence() {
+  publish(`${PRESENCE_TOPIC}/${player.id}`, snapshot(), { qos: 1, retain: true });
+}
+function publishEvent(type, data = {}) {
+  publish(EVENTS_TOPIC, { type, from: player.id, ts: Date.now(), ...data }, { qos: 0, retain: false });
+}
+function publishMove() {
+  if (!connected) return;
+  const now = Date.now();
+  if (now - lastMoveSent < MOVE_BROADCAST_MS) return;
+  lastMoveSent = now;
+  publishEvent('move', { state: snapshot() });
 }
 
+// =========================================================
+// PRESENÇA: ESTADO RETIDO + DESCOBERTA + HEARTBEAT + EXPIRAÇÃO
+// =========================================================
+function updatePeer(data) {
+  const peer = cleanPeerState(data);
+  if (!peer) return;
+  peers.set(peer.id, peer);
+}
+function removePeer(id) {
+  if (!id || id === player.id) return;
+  peers.delete(id);
+}
+function handlePresenceMessage(topic, payloadText) {
+  const id = topic.slice((PRESENCE_TOPIC + '/').length);
+  if (!payloadText) { removePeer(id); return; }
+  try {
+    const state = JSON.parse(payloadText);
+    if (state.id && state.id !== id) return;
+    updatePeer(state);
+  } catch (error) {
+    console.warn('Presença inválida:', error);
+  }
+}
+function handleEventMessage(text) {
+  let event;
+  try { event = JSON.parse(text); } catch { return; }
+  if (!event || event.from === player.id) return;
+  const eventTime = Number(event.ts || 0);
+  if (eventTime && Date.now() - eventTime > 30000) return;
+
+  if (event.type === 'discover') {
+    // Todos os clientes ativos respondem com seu estado atual.
+    publishPresence();
+    publishEvent('snapshot', { state: snapshot() });
+    return;
+  }
+  if (event.type === 'snapshot' || event.type === 'move' || event.type === 'join') {
+    updatePeer(event.state);
+    return;
+  }
+  if (event.type === 'leave') {
+    removePeer(event.from);
+    addSystemMessage(`${safeText(event.name || 'Um visitante',18)} saiu do escritório.`);
+    return;
+  }
+  if (event.type === 'chat') {
+    addChatMessage({ name: safeText(event.name || 'Visitante',18), text: safeText(event.text,180), ts: event.ts, system: false });
+    return;
+  }
+  if (event.type === 'emote' || event.type === 'action') {
+    const existing = peers.get(event.from);
+    if (existing) {
+      if (event.type === 'emote') {
+        existing.emote = safeText(event.emote,8);
+        existing.emoteUntil = Date.now() + 2200;
+      } else {
+        existing.action = safeText(event.action,60);
+        existing.actionUntil = Date.now() + 3500;
+      }
+      existing.lastSeen = Date.now();
+    }
+  }
+}
 function connectMultiplayer() {
-
-    if (typeof mqtt === "undefined") {
-        updateStatus("LIBRARY ERROR");
+  if (!window.mqtt || typeof window.mqtt.connect !== 'function') {
+    setStatus('BIBLIOTECA MQTT INDISPONÍVEL', 'error');
+    showToast('Não foi possível carregar a biblioteca multiplayer.');
+    return;
+  }
+  setStatus('CONECTANDO AO ESCRITÓRIO...');
+  const ownPresenceTopic = `${PRESENCE_TOPIC}/${player.id}`;
+  client = window.mqtt.connect(MQTT_URL, {
+    clientId: `vf_${clientId.slice(0,22)}`,
+    clean: true,
+    connectTimeout: 12000,
+    reconnectPeriod: 2500,
+    keepalive: 20,
+    protocolVersion: 4,
+    will: { topic: ownPresenceTopic, payload: '', qos: 1, retain: true }
+  });
+  client.on('connect', () => {
+    connected = true;
+    setStatus('ONLINE // MULTIPLAYER', 'online');
+    client.subscribe([PRESENCE_WILDCARD, EVENTS_TOPIC], { qos: 1 }, error => {
+      if (error) {
+        setStatus('FALHA AO ENTRAR NA SALA', 'error');
         return;
-    }
-
-    updateStatus("CONNECTING...");
-
-    mqttClient = mqtt.connect(MQTT_URL, {
-
-        clientId: "office_" + PLAYER_ID.replace(/-/g, "").slice(0, 20),
-
-        clean: true,
-
-        connectTimeout: 10000,
-
-        reconnectPeriod: 3000,
-
-        keepalive: 30,
-
-        protocolVersion: 4
-
+      }
+      // O estado retido é enviado pelo broker a quem acabou de assinar.
+      publishPresence();
+      publishEvent('discover', { name: player.name });
+      publishEvent('join', { state: snapshot() });
+      lastHeartbeat = Date.now();
+      addSystemMessage('Você entrou no escritório. Diga olá!');
     });
-
-    mqttClient.on("connect", () => {
-
-        connected = true;
-
-        updateStatus("ONLINE // MULTIPLAYER", true);
-
-        roomStatus.textContent = "LIVE NETWORK";
-
-        mqttClient.subscribe(TOPIC, { qos: 0 });
-
-        publishPlayer("join");
-
-        lastPresence = Date.now();
-
-    });
-
-    mqttClient.on("reconnect", () => {
-
-        updateStatus("RECONNECTING...");
-
-    });
-
-    mqttClient.on("offline", () => {
-
-        connected = false;
-
-        updateStatus("OFFLINE");
-
-    });
-
-    mqttClient.on("error", error => {
-
-        console.error("MQTT:", error);
-
-        updateStatus("CONNECTION ERROR");
-
-    });
-
-    mqttClient.on("message", (topic, message) => {
-
-        try {
-
-            const data = JSON.parse(message.toString());
-
-            if (!data.id || data.id === PLAYER_ID) return;
-
-            if (data.type === "leave") {
-
-                players.delete(data.id);
-
-                return;
-
-            }
-
-            if (data.type === "join" || data.type === "move") {
-
-                players.set(data.id, {
-                    ...data,
-                    lastSeen: Date.now()
-                });
-
-            }
-
-        } catch (error) {
-
-            console.warn("Mensagem inválida:", error);
-
-        }
-
-    });
-
+  });
+  client.on('reconnect', () => {
+    connected = false;
+    setStatus('RECONECTANDO...');
+  });
+  client.on('offline', () => {
+    connected = false;
+    setStatus('DESCONECTADO', 'error');
+  });
+  client.on('close', () => {
+    connected = false;
+    setStatus('CONEXÃO ENCERRADA', 'error');
+  });
+  client.on('error', error => {
+    console.warn('MQTT:', error);
+    setStatus('ERRO DE CONEXÃO', 'error');
+  });
+  client.on('message', (topic, message) => {
+    const text = message.toString();
+    if (topic.startsWith(PRESENCE_TOPIC + '/')) handlePresenceMessage(topic, text);
+    else if (topic === EVENTS_TOPIC) handleEventMessage(text);
+  });
 }
-
-// ======================================================
-// 3. ENVIO DE INFORMAÇÕES DOS PERSONAGENS
-// ======================================================
-
-function publishPlayer(type = "move") {
-
-    if (!connected || !mqttClient) return;
-
-    const data = {
-
-        id: PLAYER_ID,
-
-        name: player.name,
-
-        x: player.x,
-
-        y: player.y,
-
-        color: player.color,
-
-        hair: player.hair,
-
-        type: type,
-
-        timestamp: Date.now()
-
-    };
-
-    mqttClient.publish(
-        TOPIC,
-        JSON.stringify(data),
-        { qos: 0, retain: false }
-    );
-
+function heartbeatLoop() {
+  const now = Date.now();
+  if (connected && now - lastHeartbeat >= HEARTBEAT_MS) {
+    publishPresence();
+    lastHeartbeat = now;
+  }
+  for (const [id, peer] of peers.entries()) {
+    if (now - peer.lastSeen > PEER_TIMEOUT_MS) removePeer(id);
+  }
+  requestAnimationFrame(heartbeatLoop);
 }
-
-function updateNetwork() {
-
-    if (!connected) return;
-
-    const now = Date.now();
-
-    if (now - lastUpdate > 65) {
-
-        publishPlayer("move");
-
-        lastUpdate = now;
-
-    }
-
-    // Sinal periódico para manter a presença atualizada.
-    if (now - lastPresence > 3000) {
-
-        publishPlayer("join");
-
-        lastPresence = now;
-
-    }
-
-}
-
-// ======================================================
-// 4. DESENHO DO ESCRITÓRIO
-// ======================================================
-
-function floor(x, y, width, height, color) {
-
-    ctx.fillStyle = color;
-
-    ctx.fillRect(x, y, width, height);
-
-    ctx.strokeStyle = "#c5c9ce";
-    ctx.lineWidth = 2;
-
-    ctx.strokeRect(x, y, width, height);
-
-    ctx.strokeStyle = "#ffffff35";
-    ctx.lineWidth = 1;
-
-    for (let xx = x + 10; xx < x + width; xx += 32) {
-
-        for (let yy = y + 10; yy < y + height; yy += 32) {
-
-            ctx.beginPath();
-            ctx.moveTo(xx, yy);
-            ctx.lineTo(xx + 12, yy);
-            ctx.stroke();
-
-        }
-
-    }
-
-}
-
-function plant(x, y) {
-
-    ctx.fillStyle = "#8a603c";
-    ctx.fillRect(x - 8, y + 5, 16, 13);
-
-    ctx.fillStyle = "#2d8a62";
-
-    const leaves = [
-        [0, -12],
-        [-10, -4],
-        [10, -4],
-        [-6, 6],
-        [6, 6]
-    ];
-
-    leaves.forEach(([dx, dy]) => {
-
-        ctx.beginPath();
-
-        ctx.ellipse(
-            x + dx,
-            y + dy,
-            7,
-            12,
-            0,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fill();
-
-    });
-
-}
-
-function desk(x, y, width = 100) {
-
-    // Mesa
-    ctx.fillStyle = "#956643";
-    ctx.fillRect(x, y, width, 34);
-
-    ctx.fillStyle = "#c68e5d";
-    ctx.fillRect(x + 3, y + 3, width - 6, 26);
-
-    // Monitor
-    ctx.fillStyle = "#343b4c";
-    ctx.fillRect(x + width / 2 - 16, y - 24, 32, 24);
-
-    ctx.fillStyle = "#70a8bd";
-    ctx.fillRect(x + width / 2 - 12, y - 21, 24, 16);
-
-    ctx.fillStyle = "#e7c98e";
-    ctx.fillRect(x + width / 2 - 4, y + 34, 8, 10);
-
-    ctx.fillStyle = "#596070";
-    ctx.fillRect(x + width / 2 - 12, y + 44, 24, 6);
-
-}
-
-function sofa(x, y, width = 130) {
-
-    ctx.fillStyle = "#a66b43";
-
-    ctx.fillRect(x, y, width, 40);
-
-    ctx.fillStyle = "#d49a66";
-
-    ctx.fillRect(x + 6, y + 5, width - 12, 28);
-
-    ctx.fillStyle = "#b77c4d";
-
-    ctx.fillRect(x - 5, y - 3, 10, 46);
-
-    ctx.fillRect(x + width - 5, y - 3, 10, 46);
-
-    ctx.fillStyle = "#e7b27e";
-
-    ctx.fillRect(x + 12, y + 10, width / 2 - 15, 17);
-
-    ctx.fillRect(x + width / 2 + 3, y + 10, width / 2 - 15, 17);
-
-}
-
-function table(x, y) {
-
-    ctx.fillStyle = "#b98255";
-
-    ctx.beginPath();
-    ctx.ellipse(x, y, 38, 23, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#d7a16f";
-
-    ctx.beginPath();
-    ctx.ellipse(x, y - 3, 35, 19, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#8b5cf6";
-
-    ctx.fillRect(x - 4, y - 10, 8, 8);
-
-}
-
-function drawOffice() {
-
-    ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-    ctx.fillStyle = "#eee7dc";
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-    // PAREDES E DIVISÓRIAS
-
-    ctx.fillStyle = "#b7a7d8";
-
-    ctx.fillRect(10, 10, 310, 225);
-    ctx.fillRect(340, 10, 300, 225);
-    ctx.fillRect(660, 10, 380, 225);
-
-    ctx.fillRect(10, 260, 310, 350);
-    ctx.fillRect(340, 260, 300, 350);
-    ctx.fillRect(660, 260, 380, 350);
-
-    // PISOS
-
-    floor(18, 18, 294, 209, "#dce0df");
-    floor(348, 18, 284, 209, "#eee9f2");
-    floor(668, 18, 364, 209, "#dce0df");
-
-    floor(18, 268, 294, 334, "#e4e0ef");
-    floor(348, 268, 284, 334, "#dce0df");
-    floor(668, 268, 364, 334, "#e4e0ef");
-
-    // ESTAÇÕES DE TRABALHO
-
-    desk(35, 72, 105);
-    desk(180, 72, 105);
-    desk(35, 180, 105);
-    desk(180, 180, 105);
-
-    // LOUNGE
-
-    sofa(390, 75, 150);
-    sofa(410, 185, 130);
-
-    table(485, 145);
-
-    plant(370, 55);
-    plant(600, 55);
-    plant(375, 205);
-
-    // SALA DE REUNIÃO
-
-    desk(700, 55, 110);
-    desk(875, 115, 110);
-
-    plant(990, 35);
-    plant(700, 205);
-
-    // ÁREA DE DESCANSO
-
-    sofa(110, 520, 150);
-    table(180, 445);
-
-    plant(45, 315);
-    plant(280, 330);
-
-    ctx.fillStyle = "#3f9b79";
-    ctx.fillRect(35, 390, 55, 80);
-
-    ctx.strokeStyle = "#b7f0d5";
-    ctx.strokeRect(35, 390, 55, 80);
-
-    desk(140, 330, 110);
-
-    // ESTÚDIO
-
-    desk(365, 320, 115);
-    desk(505, 320, 110);
-    desk(365, 455, 115);
-    desk(505, 455, 110);
-
-    // ÁREA COLABORATIVA
-
-    desk(690, 310, 125);
-    desk(860, 310, 140);
-    desk(690, 445, 125);
-    desk(860, 445, 140);
-
-    // CADEIRAS
-
-    ctx.fillStyle = "#586276";
-
-    [
-        [735, 365],
-        [915, 365],
-        [735, 500],
-        [915, 500],
-        [420, 390],
-        [560, 390]
-    ].forEach(([x, y]) => {
-
-        ctx.beginPath();
-        ctx.arc(x, y, 10, 0, Math.PI * 2);
-        ctx.fill();
-
-    });
-
-    // PORTAS
-
-    ctx.fillStyle = "#b98b68";
-
-    ctx.fillRect(325, 85, 8, 65);
-    ctx.fillRect(645, 85, 8, 65);
-
-    // IDENTIFICAÇÃO DAS SALAS
-
-    ctx.fillStyle = "#8b5cf6";
-
-    ctx.font = "bold 12px Share Tech Mono";
-
-    ctx.fillText("WORKSPACE", 28, 28);
-    ctx.fillText("LOUNGE", 355, 28);
-    ctx.fillText("MEETING ROOM", 680, 28);
-    ctx.fillText("BREAK AREA", 28, 285);
-    ctx.fillText("STUDIO", 355, 285);
-    ctx.fillText("COLLAB SPACE", 680, 285);
-
-}
-
-// ======================================================
-// 5. PERSONAGENS
-// ======================================================
-
-function drawCharacter(p, isMe = false) {
-
-    const x = p.x;
-    const y = p.y;
-
-    // SOMBRA
-
-    ctx.fillStyle = "#0003";
-
-    ctx.beginPath();
-
-    ctx.ellipse(
-        x,
-        y + 13,
-        12,
-        5,
-        0,
-        0,
-        Math.PI * 2
-    );
-
-    ctx.fill();
-
-    // CORPO
-
-    ctx.fillStyle = p.color || "#8b7cf6";
-
-    ctx.fillRect(x - 8, y - 3, 16, 17);
-
-    // PERNAS
-
-    ctx.fillStyle = "#29243b";
-
-    ctx.fillRect(x - 7, y + 11, 5, 7);
-    ctx.fillRect(x + 2, y + 11, 5, 7);
-
-    // CABEÇA
-
-    ctx.fillStyle = "#e7b58f";
-
-    ctx.fillRect(x - 7, y - 16, 14, 14);
-
-    // CABELO
-
-    ctx.fillStyle = p.hair || "#49334a";
-
-    ctx.fillRect(x - 8, y - 19, 16, 6);
-    ctx.fillRect(x - 8, y - 14, 3, 5);
-
-    // OLHOS
-
-    ctx.fillStyle = "#282338";
-
-    ctx.fillRect(x - 4, y - 10, 2, 2);
-    ctx.fillRect(x + 3, y - 10, 2, 2);
-
-    // NOME
-
-    const name = p.name || "Visitante";
-
-    ctx.font = "bold 12px Inter";
-
-    const textWidth = ctx.measureText(name).width + 20;
-
-    ctx.fillStyle = "#171421";
-
-    ctx.beginPath();
-
-    ctx.roundRect(
-        x - textWidth / 2,
-        y - 43,
-        textWidth,
-        22,
-        6
-    );
-
-    ctx.fill();
-
-    // INDICADOR
-
-    ctx.fillStyle = isMe ? "#67e8f9" : "#9ee6b8";
-
-    ctx.beginPath();
-
-    ctx.arc(
-        x - textWidth / 2 + 10,
-        y - 32,
-        3,
-        0,
-        Math.PI * 2
-    );
-
-    ctx.fill();
-
-    // NOME DO JOGADOR
-
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-
-    ctx.fillText(name, x + 5, y - 28);
-
-    // DESTAQUE DO PRÓPRIO PERSONAGEM
-
-    if (isMe) {
-
-        ctx.strokeStyle = "#67e8f9";
-        ctx.lineWidth = 1;
-
-        ctx.strokeRect(x - 11, y - 22, 22, 43);
-
-    }
-
-}
-
-// ======================================================
-// 6. MOVIMENTAÇÃO E COLISÕES
-// ======================================================
-
-const obstacles = [
-
-    [25, 45, 295, 115],
-    [25, 155, 295, 105],
-
-    [380, 55, 180, 65],
-    [395, 170, 155, 65],
-
-    [690, 30, 140, 65],
-    [860, 90, 140, 70],
-
-    [95, 505, 180, 60],
-    [125, 310, 140, 75],
-
-    [355, 300, 270, 65],
-    [355, 435, 270, 70],
-
-    [680, 290, 330, 70],
-    [680, 425, 330, 75]
-
-];
-
-function collides(x, y) {
-
-    if (
-        x < 25 ||
-        x > WIDTH - 25 ||
-        y < 35 ||
-        y > HEIGHT - 25
-    ) return true;
-
-    return obstacles.some(([ox, oy, ow, oh]) => {
-
-        return (
-            x > ox - 10 &&
-            x < ox + ow + 10 &&
-            y > oy - 10 &&
-            y < oy + oh + 10
-        );
-
-    });
-
-}
-
-function movePlayer() {
-
-    let dx = 0;
-    let dy = 0;
-
-    if (keys.has("ArrowLeft") || keys.has("a")) dx--;
-    if (keys.has("ArrowRight") || keys.has("d")) dx++;
-
-    if (keys.has("ArrowUp") || keys.has("w")) dy--;
-    if (keys.has("ArrowDown") || keys.has("s")) dy++;
-
-    if (dx !== 0 || dy !== 0) {
-
-        const length = Math.hypot(dx, dy);
-
-        dx = dx / length * SPEED;
-        dy = dy / length * SPEED;
-
-        const nextX = player.x + dx;
-        const nextY = player.y + dy;
-
-        if (!collides(nextX, player.y)) {
-            player.x = nextX;
-        }
-
-        if (!collides(player.x, nextY)) {
-            player.y = nextY;
-        }
-
-        if (Math.abs(dx) > Math.abs(dy)) {
-            player.direction = dx > 0 ? "right" : "left";
-        } else {
-            player.direction = dy > 0 ? "down" : "up";
-        }
-
-        updateNetwork();
-
-    }
-
-    requestAnimationFrame(movePlayer);
-
-}
-
-// ======================================================
-// 7. ATUALIZAÇÃO DOS OUTROS JOGADORES
-// ======================================================
-
-function cleanPlayers() {
-
-    const now = Date.now();
-
-    for (const [id, p] of players.entries()) {
-
-        if (now - p.lastSeen > 12000) {
-
-            players.delete(id);
-
-        }
-
-    }
-
-}
-
-function render() {
-
-    drawOffice();
-
-    cleanPlayers();
-
-    for (const p of players.values()) {
-
-        drawCharacter(p, false);
-
-    }
-
-    drawCharacter(player, true);
-
-    const count = players.size + 1;
-
-    onlineCount.textContent =
-        `${String(count).padStart(2, "0")} ${count === 1 ? "PESSOA ONLINE" : "PESSOAS ONLINE"}`;
-
-    requestAnimationFrame(render);
-
-}
-
-// ======================================================
-// 8. TECLADO
-// ======================================================
-
-window.addEventListener("keydown", event => {
-
-    const key = event.key.length === 1
-        ? event.key.toLowerCase()
-        : event.key;
-
-    if ([
-        "ArrowUp",
-        "ArrowDown",
-        "ArrowLeft",
-        "ArrowRight",
-        " "
-    ].includes(key)) {
-
-        event.preventDefault();
-
-    }
-
-    keys.add(key);
-
-});
-
-window.addEventListener("keyup", event => {
-
-    const key = event.key.length === 1
-        ? event.key.toLowerCase()
-        : event.key;
-
-    keys.delete(key);
-
-});
-
-window.addEventListener("blur", () => {
-
-    keys.clear();
-
-});
-
-// ======================================================
-// 9. CONTROLES PARA CELULAR
-// ======================================================
-
-document.querySelectorAll("[data-key]").forEach(button => {
-
-    const key = button.dataset.key;
-
-    button.addEventListener("pointerdown", event => {
-
-        event.preventDefault();
-
-        keys.add(key);
-
-        button.setPointerCapture(event.pointerId);
-
-    });
-
-    button.addEventListener("pointerup", () => {
-
-        keys.delete(key);
-
-    });
-
-    button.addEventListener("pointercancel", () => {
-
-        keys.delete(key);
-
-    });
-
-    button.addEventListener("lostpointercapture", () => {
-
-        keys.delete(key);
-
-    });
-
-});
-
-// ======================================================
-// 10. ENTRADA NO ESCRITÓRIO
-// ======================================================
-
-document.getElementById("joinForm").addEventListener("submit", event => {
-
-    event.preventDefault();
-
-    const name = playerNameInput.value
-        .trim()
-        .replace(/[<>]/g, "")
-        .slice(0, 18);
-
-    if (!name) return;
-
-    player.name = name;
-
-    localStorage.setItem("virtualOfficeName", name);
-
-    welcome.classList.add("hidden");
-
-    joined = true;
-
-    connectMultiplayer();
-
-});
-
-// Recuperar nome usado anteriormente.
-
-playerNameInput.value =
-    localStorage.getItem("virtualOfficeName") || "";
-
-// ======================================================
-// 11. SAÍDA DO ESCRITÓRIO
-// ======================================================
-
 function leaveOffice() {
-
-    if (connected && mqttClient) {
-
-        publishPlayer("leave");
-
-        mqttClient.end(true);
-
-        connected = false;
-
-    }
-
+  if (!client || !connected) return;
+  try {
+    publishEvent('leave', { name: player.name });
+    client.publish(`${PRESENCE_TOPIC}/${player.id}`, '', { qos: 1, retain: true });
+    client.end(false);
+  } catch (error) { console.warn('Saída do escritório:', error); }
 }
 
-window.addEventListener("beforeunload", leaveOffice);
+// =========================================================
+// CENÁRIO: RECEPÇÃO, ESCRITÓRIO, 2 SALAS, LOUNGE, COPA,
+// ESTÚDIO, ÁREA COLABORATIVA E JARDIM
+// =========================================================
+const rooms = [
+  {x:18,y:18,w:264,h:180,c:'#dce0df',name:'RECEPÇÃO'},
+  {x:300,y:18,w:368,h:302,c:'#dce0df',name:'OPEN OFFICE'},
+  {x:686,y:18,w:228,h:208,c:'#eee9f2',name:'MEETING ROOM A'},
+  {x:932,y:18,w:250,h:208,c:'#e5e0ee',name:'MEETING ROOM B'},
+  {x:18,y:218,w:264,h:290,c:'#e4e0ef',name:'LOUNGE'},
+  {x:300,y:338,w:368,h:170,c:'#e9e5dc',name:'BREAK AREA'},
+  {x:686,y:238,w:228,h:270,c:'#dce0df',name:'CREATIVE STUDIO'},
+  {x:932,y:238,w:250,h:270,c:'#e4e0ef',name:'COLLAB SPACE'},
+  {x:18,y:548,w:1164,h:194,c:'#dce8d8',name:'GARDEN / SOCIAL AREA'}
+];
+const desks = [
+  {id:'reception',x:66,y:108,w:150,label:'Recepção'},
+  {id:'open-a',x:330,y:82,w:125,label:'Estação de trabalho A'},
+  {id:'open-b',x:490,y:82,w:125,label:'Estação de trabalho B'},
+  {id:'open-c',x:330,y:218,w:125,label:'Estação de trabalho C'},
+  {id:'open-d',x:490,y:218,w:125,label:'Estação de trabalho D'},
+  {id:'studio-a',x:710,y:330,w:155,label:'Estúdio criativo'},
+  {id:'studio-b',x:710,y:425,w:155,label:'Bancada do estúdio'},
+  {id:'collab-a',x:958,y:330,w:195,label:'Mesa colaborativa'},
+  {id:'collab-b',x:958,y:425,w:195,label:'Estação compartilhada'}
+];
+const meetingTables = [
+  {id:'meeting-a',x:800,y:105,label:'Reunião na sala A'},
+  {id:'meeting-b',x:1055,y:105,label:'Reunião na sala B'}
+];
+const sofas = [
+  {id:'lounge-sofa',x:55,y:285,w:160,label:'Sofá do lounge'},
+  {id:'garden-bench',x:470,y:625,w:150,label:'Banco do jardim'},
+  {id:'garden-bench-2',x:850,y:625,w:150,label:'Banco do jardim'}
+];
+const seats = [];
+for (const d of desks) seats.push({id:`seat-${d.id}`,x:d.x+d.w/2,y:d.y+61,label:d.label,station:true});
+seats.push(
+  {id:'seat-lounge-1',x:92,y:343,label:'Sofá do lounge',station:false},
+  {id:'seat-lounge-2',x:177,y:343,label:'Sofá do lounge',station:false},
+  {id:'seat-garden-1',x:510,y:667,label:'Banco do jardim',station:false},
+  {id:'seat-garden-2',x:890,y:667,label:'Banco do jardim',station:false},
+  {id:'seat-meeting-a-1',x:755,y:150,label:'Mesa de reunião A',station:false},
+  {id:'seat-meeting-a-2',x:845,y:150,label:'Mesa de reunião A',station:false},
+  {id:'seat-meeting-b-1',x:1005,y:150,label:'Mesa de reunião B',station:false},
+  {id:'seat-meeting-b-2',x:1095,y:150,label:'Mesa de reunião B',station:false}
+);
+const interactables = [
+  {id:'coffee',x:370,y:390,r:38,label:'Máquina de café',text:'Pegou um café na copa.'},
+  {id:'whiteboard-a',x:705,y:265,r:38,label:'Quadro de ideias',text:'Está compartilhando uma ideia no quadro.'},
+  {id:'whiteboard-b',x:950,y:265,r:38,label:'Quadro colaborativo',text:'Está anotando ideias para o time.'},
+  {id:'printer',x:620,y:390,r:38,label:'Impressora',text:'Está usando a impressora.'},
+  {id:'garden',x:1080,y:675,r:48,label:'Jardim',text:'Está aproveitando o jardim.'}
+];
+const obstacles = [
+  // Balcão e estações. As cadeiras ficam livres abaixo das mesas.
+  [60,82,162,58],
+  [324,48,137,65],[484,48,137,65],
+  [324,184,137,65],[484,184,137,65],
+  [704,296,167,66],[704,391,167,66],
+  [952,296,207,66],[952,391,207,66],
+  // Mesas de reunião e mobiliário.
+  [760,70,80,67],[1015,70,80,67],
+  // Lounge.
+  [50,275,172,42],[108,385,75,43],
+  // Copa / balcão.
+  [330,365,100,35],[485,365,150,35],
+  // Jardim, canteiros e vasos.
+  [52,572,55,32],[1080,570,55,38]
+];
+function drawFloorRect(room) {
+  ctx.fillStyle = room.c;
+  ctx.fillRect(room.x, room.y, room.w, room.h);
+  ctx.strokeStyle = '#c4c5cc'; ctx.lineWidth = 2;
+  ctx.strokeRect(room.x, room.y, room.w, room.h);
+  ctx.save(); ctx.beginPath(); ctx.rect(room.x+3, room.y+3, room.w-6, room.h-6); ctx.clip();
+  ctx.strokeStyle = '#ffffff48'; ctx.lineWidth = 1;
+  for (let x = room.x + 11; x < room.x + room.w; x += 30) {
+    for (let y = room.y + 11; y < room.y + room.h; y += 30) {
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+10,y); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  ctx.fillStyle = '#796b91'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+  ctx.fillText(room.name, room.x+10, room.y+16);
+}
+function drawPlant(x,y,scale=1) {
+  ctx.fillStyle='#946947';ctx.fillRect(x-7*scale,y+4*scale,14*scale,12*scale);
+  ctx.fillStyle='#35865d';
+  [[0,-11],[-8,-4],[8,-4],[-5,5],[6,5]].forEach(([dx,dy])=>{
+    ctx.beginPath();ctx.ellipse(x+dx*scale,y+dy*scale,6*scale,11*scale,0,0,Math.PI*2);ctx.fill();
+  });
+}
+function drawDesk(d) {
+  ctx.fillStyle='#966744';ctx.fillRect(d.x,d.y,d.w,34);
+  ctx.fillStyle='#c58b5b';ctx.fillRect(d.x+3,d.y+3,d.w-6,27);
+  ctx.fillStyle='#303748';ctx.fillRect(d.x+d.w/2-16,d.y-23,32,23);
+  ctx.fillStyle='#77a9bb';ctx.fillRect(d.x+d.w/2-12,d.y-20,24,15);
+  ctx.fillStyle='#d7e4e8';ctx.fillRect(d.x+d.w/2-8,d.y-17,15,2);
+  ctx.fillStyle='#e4c78f';ctx.fillRect(d.x+d.w/2-4,d.y+34,8,9);
+  ctx.fillStyle='#566071';ctx.fillRect(d.x+d.w/2-12,d.y+43,24,5);
+}
+function drawRoundTable(x,y) {
+  ctx.fillStyle='#a6744d';ctx.beginPath();ctx.ellipse(x,y,43,29,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#d2a070';ctx.beginPath();ctx.ellipse(x,y-4,40,25,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#8b5cf6';ctx.fillRect(x-4,y-12,8,8);
+}
+function drawSofa(s) {
+  const w=s.w;
+  ctx.fillStyle='#a66b43';ctx.fillRect(s.x,s.y,w,39);
+  ctx.fillStyle='#d49a66';ctx.fillRect(s.x+7,s.y+5,w-14,27);
+  ctx.fillStyle='#b77c4d';ctx.fillRect(s.x-5,s.y-3,10,45);ctx.fillRect(s.x+w-5,s.y-3,10,45);
+  ctx.fillStyle='#e7b27e';ctx.fillRect(s.x+15,s.y+10,w/2-18,16);ctx.fillRect(s.x+w/2+3,s.y+10,w/2-18,16);
+}
+function drawWhiteboard(x,y,w=75) {
+  ctx.fillStyle='#765c4d';ctx.fillRect(x,y,w,5);
+  ctx.fillStyle='#f3f0e4';ctx.fillRect(x+3,y+3,w-6,37);
+  ctx.fillStyle='#8b5cf6';ctx.fillRect(x+10,y+12,20,3);
+  ctx.fillStyle='#58a9a4';ctx.fillRect(x+39,y+20,22,3);
+}
+function drawOffice() {
+  ctx.clearRect(0,0,WORLD_W,WORLD_H);
+  ctx.fillStyle='#e9e1d5';ctx.fillRect(0,0,WORLD_W,WORLD_H);
+  rooms.forEach(drawFloorRect);
+  // Plantas e decoração.
+  drawPlant(37,48);drawPlant(255,54);drawPlant(268,465);drawPlant(44,480);
+  drawPlant(645,48);drawPlant(900,47);drawPlant(1150,48);drawPlant(700,490);
+  drawPlant(1145,490);drawPlant(120,700,1.2);drawPlant(1080,720,1.2);
+  // Estações individuais e recepção.
+  desks.forEach(drawDesk);
+  // Salas de reunião.
+  meetingTables.forEach(t=>drawRoundTable(t.x,t.y));
+  // Sofás / bancos.
+  sofas.forEach(drawSofa);
+  // Copa e objetos interativos.
+  ctx.fillStyle='#a16e4a';ctx.fillRect(330,365,100,35);ctx.fillStyle='#d8a273';ctx.fillRect(334,369,92,26);
+  ctx.fillStyle='#303748';ctx.fillRect(347,339,28,24);ctx.fillStyle='#8bd0d3';ctx.fillRect(351,343,20,13);
+  ctx.fillStyle='#a16e4a';ctx.fillRect(485,365,150,35);ctx.fillStyle='#d8a273';ctx.fillRect(489,369,142,26);
+  // Quadro branco e impressora.
+  drawWhiteboard(692,248,85);drawWhiteboard(941,248,85);
+  ctx.fillStyle='#555d70';ctx.fillRect(602,372,34,30);ctx.fillStyle='#dce5e9';ctx.fillRect(607,367,24,7);
+  // Sofás e áreas comuns com pequenas mesas.
+  drawRoundTable(143,420);drawRoundTable(590,680);
+  // Separadores baixos e portas abertas.
+  ctx.fillStyle='#b99b83';ctx.fillRect(286,35,5,90);ctx.fillRect(673,35,5,90);ctx.fillRect(919,35,5,90);
+  ctx.fillStyle='#e8d9c6';ctx.fillRect(284,65,9,40);ctx.fillRect(671,65,9,40);ctx.fillRect(917,65,9,40);
+  // Posições de cadeiras discretas.
+  ctx.fillStyle='#596276';
+  seats.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y+4,8,0,Math.PI*2);ctx.fill();});
+  // Microindicadores de interação.
+  ctx.fillStyle='#8b5cf6';ctx.font='bold 10px monospace';ctx.textAlign='center';
+  ctx.fillText('E',370,422);ctx.fillText('E',747,303);ctx.fillText('E',992,303);
+}
 
-// ======================================================
-// 12. INICIALIZAÇÃO
-// ======================================================
+// =========================================================
+// DESENHO DOS AVATARES, NOMES, EMOTES E AÇÕES
+// =========================================================
+function drawAvatar(p, isMe=false) {
+  const x=p.x, y=p.y;
+  ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,y+13,12,5,0,0,Math.PI*2);ctx.fill();
+  if (p.avatar === 'robot') {
+    ctx.fillStyle='#aebbc8';ctx.fillRect(x-8,y-17,16,16);
+    ctx.fillStyle='#39445a';ctx.fillRect(x-5,y-12,3,3);ctx.fillRect(x+2,y-12,3,3);
+    ctx.fillStyle=p.shirt;ctx.fillRect(x-9,y-2,18,18);
+    ctx.fillStyle='#d5e0e8';ctx.fillRect(x-7,y+13,5,6);ctx.fillRect(x+2,y+13,5,6);
+    ctx.fillStyle='#7dd3fc';ctx.fillRect(x-2,y-21,4,4);
+  } else {
+    const bodyColor = p.avatar === 'astronaut' ? '#e7e9f0' : p.shirt;
+    ctx.fillStyle=bodyColor;ctx.fillRect(x-8,y-3,16,17);
+    if (p.avatar === 'business') { ctx.fillStyle='#f8f5ff';ctx.beginPath();ctx.moveTo(x-3,y-3);ctx.lineTo(x,y+5);ctx.lineTo(x+3,y-3);ctx.fill();ctx.fillStyle='#e65c83';ctx.fillRect(x-1,y+1,2,7); }
+    if (p.avatar === 'gamer') { ctx.fillStyle='#25213a';ctx.fillRect(x-9,y-4,18,8);ctx.fillStyle='#67e8f9';ctx.fillRect(x-7,y-2,14,2); }
+    if (p.avatar === 'astronaut') { ctx.strokeStyle='#8ca4c2';ctx.lineWidth=2;ctx.strokeRect(x-9,y-4,18,19);ctx.fillStyle='#9baec4';ctx.fillRect(x-5,y+2,10,3); }
+    ctx.fillStyle='#29243b';ctx.fillRect(x-7,y+11,5,7);ctx.fillRect(x+2,y+11,5,7);
+    ctx.fillStyle=p.skin;ctx.fillRect(x-7,y-17,14,14);
+    ctx.fillStyle=p.hair;
+    ctx.fillRect(x-8,y-20,16,6);
+    if (p.avatar === 'human' || p.avatar === 'gamer') ctx.fillRect(x-8,y-15,3,6);
+    ctx.fillStyle='#282338';ctx.fillRect(x-4,y-11,2,2);ctx.fillRect(x+3,y-11,2,2);
+    if (p.accessory === 'glasses') {ctx.strokeStyle='#282338';ctx.lineWidth=1.5;ctx.strokeRect(x-6,y-12,5,4);ctx.strokeRect(x+1,y-12,5,4);ctx.beginPath();ctx.moveTo(x-1,y-10);ctx.lineTo(x+1,y-10);ctx.stroke();}
+    if (p.accessory === 'headphones') {ctx.strokeStyle='#313047';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-13,10,Math.PI,0);ctx.stroke();ctx.fillStyle='#67e8f9';ctx.fillRect(x-11,y-13,3,7);ctx.fillRect(x+8,y-13,3,7);}
+    if (p.accessory === 'cap') {ctx.fillStyle=p.hair;ctx.fillRect(x-9,y-22,18,5);ctx.fillRect(x+2,y-18,9,3);}
+    if (p.accessory === 'halo') {ctx.strokeStyle='#f7d77a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-23,10,3,0,0,Math.PI*2);ctx.stroke();}
+  }
+  // Estado sentado: pequenos pés à frente para diferenciar a pose.
+  if (p.sitting) {ctx.fillStyle='#333047';ctx.fillRect(x-8,y+15,6,4);ctx.fillRect(x+2,y+15,6,4);}
+  // Nome acima do personagem.
+  ctx.font='bold 12px Inter, sans-serif';ctx.textAlign='center';
+  const name=safeText(p.name||'Visitante',18);const width=Math.min(150,ctx.measureText(name).width+24);
+  ctx.fillStyle=isMe?'#211b32':'#171421';ctx.beginPath();ctx.roundRect(x-width/2,y-45,width,22,6);ctx.fill();
+  ctx.fillStyle=isMe?'#67e8f9':'#9ee6b8';ctx.beginPath();ctx.arc(x-width/2+9,y-34,3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText(name,x+5,y-30);
+  if (isMe) {ctx.strokeStyle='#67e8f9';ctx.lineWidth=1;ctx.strokeRect(x-12,y-24,24,46);}
+  // Emote temporário.
+  if (p.emote && Date.now() < p.emoteUntil) {
+    ctx.font='22px sans-serif';ctx.fillText(p.emote,x+19,y-47);
+  }
+  // Balão de ação.
+  if (p.action && Date.now() < p.actionUntil) {
+    const action=safeText(p.action,36);ctx.font='10px Inter';const aw=Math.min(170,ctx.measureText(action).width+14);
+    ctx.fillStyle='#fff7';ctx.beginPath();ctx.roundRect(x-aw/2,y+24,aw,19,5);ctx.fill();
+    ctx.fillStyle='#211a31';ctx.fillText(action,x,y+37);
+  }
+}
+function render() {
+  drawOffice();
+  for (const p of peers.values()) drawAvatar(p,false);
+  if (joined) drawAvatar(player,true);
+  const count=peers.size+(joined?1:0);
+  $('onlineCount').textContent=`${String(count).padStart(2,'0')} ${count===1?'PESSOA ONLINE':'PESSOAS ONLINE'}`;
+  $('roomLabel').textContent=joined?currentRoom().toUpperCase():'AGUARDANDO ENTRADA';
+  requestAnimationFrame(render);
+}
 
+// =========================================================
+// COLISÃO E INTERAÇÃO COM MÓVEIS / COMPUTADORES / REUNIÕES
+// =========================================================
+function collides(x,y) {
+  if (x<20 || x>WORLD_W-20 || y<25 || y>WORLD_H-20) return true;
+  for (const [ox,oy,ow,oh] of obstacles) {
+    if (x>ox-10 && x<ox+ow+10 && y>oy-9 && y<oy+oh+9) return true;
+  }
+  return false;
+}
+function distance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y); }
+function setAction(text) {
+  localLastInteraction=text;
+  player.action=text;
+  player.actionUntil=Date.now()+3800;
+  publishEvent('action',{action:text});
+  publishPresence();
+  showToast(text);
+}
+function interact() {
+  if (!joined) return;
+  if (player.sitting) {
+    const currentSeat=seats.find(s=>s.id===player.seatId);
+    if (currentSeat && currentSeat.station) {
+      setAction('Usando o computador');
+      return;
+    }
+    player.sitting=false;player.seatId=null;setAction('Levantou-se');publishMove();return;
+  }
+  const nearestSeat=seats.map(s=>({...s,d:distance(player,s)})).sort((a,b)=>a.d-b.d)[0];
+  if (nearestSeat && nearestSeat.d<43) {
+    player.x=nearestSeat.x;player.y=nearestSeat.y;player.sitting=true;player.seatId=nearestSeat.id;
+    setAction(`Sentou: ${nearestSeat.label}`);publishMove();return;
+  }
+  const nearestMeeting=meetingTables.map(t=>({...t,d:distance(player,t)})).sort((a,b)=>a.d-b.d)[0];
+  if (nearestMeeting && nearestMeeting.d<58) {setAction(nearestMeeting.label);return;}
+  const nearestObject=interactables.map(o=>({...o,d:distance(player,o)})).sort((a,b)=>a.d-b.d)[0];
+  if (nearestObject && nearestObject.d<nearestObject.r) {setAction(nearestObject.text);return;}
+  showToast('Chegue mais perto de uma cadeira, mesa ou objeto para interagir.');
+}
+function movePlayer() {
+  if (!joined) {requestAnimationFrame(movePlayer);return;}
+  let dx=0,dy=0;
+  if (keys.has('ArrowLeft')||keys.has('a')) dx--;
+  if (keys.has('ArrowRight')||keys.has('d')) dx++;
+  if (keys.has('ArrowUp')||keys.has('w')) dy--;
+  if (keys.has('ArrowDown')||keys.has('s')) dy++;
+  if (dx||dy) {
+    player.sitting=false;player.seatId=null;
+    const len=Math.hypot(dx,dy);dx=dx/len*2.65;dy=dy/len*2.65;
+    const nx=player.x+dx,ny=player.y+dy;
+    if (!collides(nx,player.y)) player.x=nx;
+    if (!collides(player.x,ny)) player.y=ny;
+    publishMove();
+  }
+  requestAnimationFrame(movePlayer);
+}
+
+// =========================================================
+// CHAT, EMOTES E PERFIS
+// =========================================================
+function addChatMessage({name,text,ts=Date.now(),system=false}) {
+  const list=$('chatList');$('chatEmpty').classList.add('hide');
+  const row=document.createElement('div');row.className='message'+(system?' system':'');
+  const head=document.createElement('div');head.className='message-head';
+  const who=document.createElement('span');who.className='message-name';who.textContent=system?'SYSTEM':name;
+  const time=document.createElement('span');time.className='message-time';
+  time.textContent=new Date(Number(ts)||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const body=document.createElement('div');body.className='message-body';body.textContent=text;
+  head.append(who,time);row.append(head,body);list.append(row);
+  while(list.children.length>MAX_CHAT_MESSAGES) list.removeChild(list.firstElementChild);
+  list.scrollTop=list.scrollHeight;
+}
+function addSystemMessage(text) { addChatMessage({name:'SYSTEM',text,system:true,ts:Date.now()}); }
+function sendChat(text) {
+  const clean=safeText(text,180);
+  if (!clean || !joined) return;
+  if (!connected) {showToast('Você está sem conexão com a sala.');return;}
+  if (Date.now()-lastChatSent<550) return;
+  lastChatSent=Date.now();
+  const payload={name:player.name,text:clean};
+  addChatMessage({...payload,ts:Date.now()});
+  publishEvent('chat',payload);
+}
+function sendEmote(emoji) {
+  if (!joined || !connected) return;
+  player.emote=emoji;player.emoteUntil=Date.now()+2200;
+  publishEvent('emote',{emote:emoji});publishPresence();
+}
+function openProfile(id) {
+  selectedProfileId=id;
+  const p=id===player.id?player:peers.get(id);
+  if (!p) return;
+  $('profileEmoji').textContent=AVATAR_EMOJI[p.avatar]||'🧑';
+  $('profileName').textContent=p.name;
+  $('profileType').textContent=AVATAR_NAMES[p.avatar]||'Personagem clássico';
+  const action=(p.action && Date.now()<p.actionUntil)?p.action:'Disponível';
+  const room=p.id===player.id?currentRoom():p.room||currentRoom(p.x,p.y);
+  $('profileInfo').innerHTML='';
+  const lines=[['Ambiente',room],['Atividade',action],['Acessório',p.accessory==='none'?'Nenhum':p.accessory]];
+  for(const [label,value] of lines){const line=document.createElement('div');const b=document.createElement('b');b.textContent=label+': ';line.append(b,document.createTextNode(value));$('profileInfo').append(line);}
+  $('editMyProfile').classList.toggle('hide',id!==player.id);
+  $('profileModal').classList.remove('hidden');
+}
+function openCustomizer() {
+  $('editName').value=player.name;
+  $('editAvatar').value=player.avatar;
+  $('editSkin').value=player.skin;
+  $('editHair').value=player.hair;
+  $('editShirt').value=player.shirt;
+  $('editAccessory').value=player.accessory;
+  $('profileModal').classList.add('hidden');
+  $('customModal').classList.remove('hidden');
+}
+function applyCustomization(prefix) {
+  const name=safeText($(prefix+'Name').value,18);
+  if(!name){showToast('Digite um nome para o personagem.');return false;}
+  player.name=name;
+  player.avatar=$(prefix+'Avatar').value;
+  player.skin=validHex($(prefix+'Skin').value,'#e7b58f');
+  player.hair=validHex($(prefix+'Hair').value,'#49334a');
+  player.shirt=validHex($(prefix+'Shirt').value,'#8b7cf6');
+  player.accessory=$(prefix+'Accessory').value;
+  localStorage.setItem('fogacaOfficeProfile',JSON.stringify({name:player.name,avatar:player.avatar,skin:player.skin,hair:player.hair,shirt:player.shirt,accessory:player.accessory}));
+  publishPresence();publishMove();return true;
+}
+function loadSavedProfile() {
+  try {
+    const data=JSON.parse(localStorage.getItem('fogacaOfficeProfile')||'null');
+    if(!data)return;
+    $('joinName').value=safeText(data.name,18);
+    $('joinAvatar').value=AVATAR_NAMES[data.avatar]?data.avatar:'human';
+    $('joinSkin').value=validHex(data.skin,'#e7b58f');
+    $('joinHair').value=validHex(data.hair,'#49334a');
+    $('joinShirt').value=validHex(data.shirt,'#8b7cf6');
+    $('joinAccessory').value=['none','glasses','headphones','cap','halo'].includes(data.accessory)?data.accessory:'none';
+  } catch { /* Perfil salvo inválido: segue com os valores padrão. */ }
+}
+
+// =========================================================
+// EVENTOS DE INTERFACE E CONTROLES
+// =========================================================
+$('welcomeForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  player.name=safeText($('joinName').value,18);
+  if(!player.name)return;
+  player.avatar=$('joinAvatar').value;
+  player.skin=validHex($('joinSkin').value,'#e7b58f');
+  player.hair=validHex($('joinHair').value,'#49334a');
+  player.shirt=validHex($('joinShirt').value,'#8b7cf6');
+  player.accessory=$('joinAccessory').value;
+  joined=true;player.lastSeen=Date.now();
+  localStorage.setItem('fogacaOfficeProfile',JSON.stringify({name:player.name,avatar:player.avatar,skin:player.skin,hair:player.hair,shirt:player.shirt,accessory:player.accessory}));
+  $('welcomeModal').classList.add('hidden');
+  connectMultiplayer();
+  addSystemMessage(`Bem-vindo(a), ${player.name}! Explore o escritório com WASD ou as setas.`);
+});
+$('customForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(applyCustomization('edit')){$('customModal').classList.add('hidden');showToast('Personagem atualizado!');}
+});
+$('chatForm').addEventListener('submit',event=>{
+  event.preventDefault();sendChat($('chatInput').value);$('chatInput').value='';$('chatInput').focus();
+});
+$('interactButton').addEventListener('click',interact);
+$('profileButton').addEventListener('click',()=>openProfile(player.id));
+$('editMyProfile').addEventListener('click',openCustomizer);
+document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.close).classList.add('hidden')));
+document.querySelectorAll('[data-emote]').forEach(btn=>btn.addEventListener('click',()=>sendEmote(btn.dataset.emote)));
+window.addEventListener('keydown',event=>{
+  const key=event.key.length===1?event.key.toLowerCase():event.key;
+  const target=event.target;
+  if(target && ['INPUT','TEXTAREA','SELECT'].includes(target.tagName))return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(key))event.preventDefault();
+  if(key==='e'){interact();return;}
+  if(key==='Escape'){
+    ['customModal','profileModal'].forEach(id=>$(id).classList.add('hidden'));
+    return;
+  }
+  keys.add(key);
+});
+window.addEventListener('keyup',event=>{
+  const key=event.key.length===1?event.key.toLowerCase():event.key;
+  keys.delete(key);
+});
+window.addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('[data-key]').forEach(button=>{
+  const key=button.dataset.key;
+  button.addEventListener('pointerdown',event=>{event.preventDefault();keys.add(key);button.setPointerCapture(event.pointerId);});
+  const release=()=>keys.delete(key);
+  button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+});
+canvas.addEventListener('pointerdown',event=>{
+  if(!joined)return;
+  const rect=canvas.getBoundingClientRect();
+  const x=(event.clientX-rect.left)*(WORLD_W/rect.width);
+  const y=(event.clientY-rect.top)*(WORLD_H/rect.height);
+  let selected=null,best=30;
+  for(const p of peers.values()){
+    const d=Math.hypot(p.x-x,p.y-y);
+    if(d<best){best=d;selected=p.id;}
+  }
+  if(Math.hypot(player.x-x,player.y-y)<best){selected=player.id;best=Math.hypot(player.x-x,player.y-y);}
+  if(selected)openProfile(selected);
+});
+window.addEventListener('pagehide',leaveOffice);
+
+// =========================================================
+// INICIALIZAÇÃO
+// =========================================================
+loadSavedProfile();
 render();
-
 movePlayer();
+heartbeatLoop();
+setStatus('AGUARDANDO ENTRADA');
+$('roomLabel').textContent='ENTRE PARA EXPLORAR';
 
-updateStatus("WAITING FOR PLAYER");
-
-roomStatus.textContent = "OFFICE READY";
-
+})();
 </script>
-
 </body>
 </html>
