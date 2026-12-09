@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090710">
-<title>FOGAÇA.DEV // Virtual Office V0.12.3</title>
+<title>FOGAÇA.DEV // Virtual Office V0.12.5</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap');
 :root{--bg:#090710;--panel:#100d1a;--panel2:#151022;--purple:#8B5CF6;--purple2:#A78BFA;--cyan:#67E8F9;--text:#F5F3FF;--muted:#AAA3BC;--line:rgba(139,92,246,.3);--green:#4ade80}
@@ -101,7 +101,7 @@ kbd{padding:3px 5px;background:#211a31;border:1px solid #51406f;border-radius:4p
 <script>
 (() => {
 'use strict';
-// V0.12.4 — assentos alinhados ao mapa e notificações suprimidas em primeiro plano.
+// V0.12.5 — ancoragem do avatar na borda frontal do assento e pose sincronizada.
 // ---------- Sala multiplayer ----------
 const MQTT_URL='wss://broker.emqx.io:8084/mqtt';
 const ROOM='fogaca-headquarters-reference-map-v07';
@@ -233,46 +233,46 @@ function collision(x, y) {
 
 // ---------- Pontos de interação ----------
 const seats=[
- // Bancos da área livre: ponto de ancoragem no centro dos assentos.
- {id:'lounge-seat-a',x:434,y:130,label:'Banco da área livre',kind:'sit'},
- {id:'lounge-seat-b',x:565,y:130,label:'Banco da área livre',kind:'sit'},
- // Puffs reais da sala de descanso. Mantidos nos centros dos seis puffs verdes.
+ // Bancos da área livre. O ponto de interação fica no banco; o avatar repousa na borda frontal.
+ {id:'lounge-seat-a',x:434,y:130,sitY:135,direction:'down',label:'Banco da área livre',kind:'sit'},
+ {id:'lounge-seat-b',x:565,y:130,sitY:135,direction:'down',label:'Banco da área livre',kind:'sit'},
+ // Puffs reais da sala de descanso. Mantidos sem deslocamento.
  {id:'rest-puff-top',x:382,y:368,label:'Puff central da sala de descanso',kind:'lie'},
  {id:'rest-puff-upper-left',x:335,y:409,label:'Puff da sala de descanso',kind:'lie'},
  {id:'rest-puff-upper-right',x:430,y:409,label:'Puff da sala de descanso',kind:'lie'},
  {id:'rest-puff-lower-left',x:335,y:469,label:'Puff da sala de descanso',kind:'lie'},
  {id:'rest-puff-lower-right',x:430,y:469,label:'Puff da sala de descanso',kind:'lie'},
  {id:'rest-puff-bottom',x:382,y:532,label:'Puff central da sala de descanso',kind:'lie'},
- // Copa: quatro cadeiras ao redor de cada uma das duas mesas.
- {id:'copa-chair-a',x:526,y:354,label:'Copa • mesa superior, cadeira esquerda superior',kind:'sit'},
- {id:'copa-chair-b',x:609,y:354,label:'Copa • mesa superior, cadeira direita superior',kind:'sit'},
- {id:'copa-chair-e',x:526,y:402,label:'Copa • mesa superior, cadeira esquerda inferior',kind:'sit'},
- {id:'copa-chair-f',x:609,y:402,label:'Copa • mesa superior, cadeira direita inferior',kind:'sit'},
- {id:'copa-chair-c',x:526,y:550,label:'Copa • mesa inferior, cadeira esquerda superior',kind:'sit'},
- {id:'copa-chair-d',x:609,y:550,label:'Copa • mesa inferior, cadeira direita superior',kind:'sit'},
- {id:'copa-chair-g',x:526,y:597,label:'Copa • mesa inferior, cadeira esquerda inferior',kind:'sit'},
- {id:'copa-chair-h',x:609,y:597,label:'Copa • mesa inferior, cadeira direita inferior',kind:'sit'},
- // Escritório central: quatro fileiras de cadeiras em cada lado da bancada.
- {id:'office-seat-a',x:774,y:358,label:'Estação compartilhada • lado esquerdo, fileira 1',kind:'sit'},
- {id:'office-seat-b',x:901,y:358,label:'Estação compartilhada • lado direito, fileira 1',kind:'sit'},
- {id:'office-seat-c',x:774,y:423,label:'Estação compartilhada • lado esquerdo, fileira 2',kind:'sit'},
- {id:'office-seat-d',x:901,y:423,label:'Estação compartilhada • lado direito, fileira 2',kind:'sit'},
- {id:'office-seat-e',x:774,y:488,label:'Estação compartilhada • lado esquerdo, fileira 3',kind:'sit'},
- {id:'office-seat-f',x:901,y:488,label:'Estação compartilhada • lado direito, fileira 3',kind:'sit'},
- {id:'office-seat-g',x:774,y:553,label:'Estação compartilhada • lado esquerdo, fileira 4',kind:'sit'},
- {id:'office-seat-h',x:901,y:553,label:'Estação compartilhada • lado direito, fileira 4',kind:'sit'},
- // Sala de reunião: quatro cadeiras de cada lado da mesa.
- {id:'meeting-seat-c',x:1057,y:291,label:'Mesa de reunião • lado esquerdo, cadeira 1',kind:'sit'},
- {id:'meeting-seat-d',x:1144,y:291,label:'Mesa de reunião • lado direito, cadeira 1',kind:'sit'},
- {id:'meeting-seat-e',x:1057,y:323,label:'Mesa de reunião • lado esquerdo, cadeira 2',kind:'sit'},
- {id:'meeting-seat-f',x:1144,y:323,label:'Mesa de reunião • lado direito, cadeira 2',kind:'sit'},
- {id:'meeting-seat-a',x:1057,y:355,label:'Mesa de reunião • lado esquerdo, cadeira 3',kind:'sit'},
- {id:'meeting-seat-b',x:1144,y:355,label:'Mesa de reunião • lado direito, cadeira 3',kind:'sit'},
- {id:'meeting-seat-g',x:1057,y:378,label:'Mesa de reunião • lado esquerdo, cadeira 4',kind:'sit'},
- {id:'meeting-seat-h',x:1144,y:378,label:'Mesa de reunião • lado direito, cadeira 4',kind:'sit'},
- // Sala de projetos: duas cadeiras diante das mesas individuais.
- {id:'project-seat-a',x:1053,y:500,label:'Estação de projetos • mesa esquerda',kind:'sit'},
- {id:'project-seat-b',x:1150,y:500,label:'Estação de projetos • mesa direita',kind:'sit'},
+ // Copa: o ponto de interação fica no assento e o avatar avança levemente em direção à mesa.
+ {id:'copa-chair-a',x:526,y:354,sitX:528,direction:'right',label:'Copa • mesa superior, cadeira esquerda superior',kind:'sit'},
+ {id:'copa-chair-b',x:609,y:354,sitX:604,direction:'left',label:'Copa • mesa superior, cadeira direita superior',kind:'sit'},
+ {id:'copa-chair-e',x:526,y:402,sitX:527,direction:'right',label:'Copa • mesa superior, cadeira esquerda inferior',kind:'sit'},
+ {id:'copa-chair-f',x:609,y:402,sitX:604,direction:'left',label:'Copa • mesa superior, cadeira direita inferior',kind:'sit'},
+ {id:'copa-chair-c',x:526,y:550,sitX:530,direction:'right',label:'Copa • mesa inferior, cadeira esquerda superior',kind:'sit'},
+ {id:'copa-chair-d',x:609,y:550,sitX:604,direction:'left',label:'Copa • mesa inferior, cadeira direita superior',kind:'sit'},
+ {id:'copa-chair-g',x:526,y:597,sitX:530,direction:'right',label:'Copa • mesa inferior, cadeira esquerda inferior',kind:'sit'},
+ {id:'copa-chair-h',x:609,y:597,sitX:604,direction:'left',label:'Copa • mesa inferior, cadeira direita inferior',kind:'sit'},
+ // Escritório central: avatar encaixado na parte dianteira da cadeira, voltado para a bancada.
+ {id:'office-seat-a',x:774,y:358,sitX:780,direction:'right',label:'Estação compartilhada • lado esquerdo, fileira 1',kind:'sit'},
+ {id:'office-seat-b',x:901,y:358,sitX:895,direction:'left',label:'Estação compartilhada • lado direito, fileira 1',kind:'sit'},
+ {id:'office-seat-c',x:774,y:423,sitX:780,direction:'right',label:'Estação compartilhada • lado esquerdo, fileira 2',kind:'sit'},
+ {id:'office-seat-d',x:901,y:423,sitX:895,direction:'left',label:'Estação compartilhada • lado direito, fileira 2',kind:'sit'},
+ {id:'office-seat-e',x:774,y:488,sitX:780,direction:'right',label:'Estação compartilhada • lado esquerdo, fileira 3',kind:'sit'},
+ {id:'office-seat-f',x:901,y:488,sitX:895,direction:'left',label:'Estação compartilhada • lado direito, fileira 3',kind:'sit'},
+ {id:'office-seat-g',x:774,y:553,sitX:780,direction:'right',label:'Estação compartilhada • lado esquerdo, fileira 4',kind:'sit'},
+ {id:'office-seat-h',x:901,y:553,sitX:895,direction:'left',label:'Estação compartilhada • lado direito, fileira 4',kind:'sit'},
+ // Sala de reunião: deslocamento para a borda do assento voltada para a mesa.
+ {id:'meeting-seat-c',x:1057,y:291,sitX:1063,direction:'right',label:'Mesa de reunião • lado esquerdo, cadeira 1',kind:'sit'},
+ {id:'meeting-seat-d',x:1144,y:291,sitX:1138,direction:'left',label:'Mesa de reunião • lado direito, cadeira 1',kind:'sit'},
+ {id:'meeting-seat-e',x:1057,y:323,sitX:1063,direction:'right',label:'Mesa de reunião • lado esquerdo, cadeira 2',kind:'sit'},
+ {id:'meeting-seat-f',x:1144,y:323,sitX:1138,direction:'left',label:'Mesa de reunião • lado direito, cadeira 2',kind:'sit'},
+ {id:'meeting-seat-a',x:1057,y:355,sitX:1063,direction:'right',label:'Mesa de reunião • lado esquerdo, cadeira 3',kind:'sit'},
+ {id:'meeting-seat-b',x:1144,y:355,sitX:1138,direction:'left',label:'Mesa de reunião • lado direito, cadeira 3',kind:'sit'},
+ {id:'meeting-seat-g',x:1057,y:378,sitX:1063,direction:'right',label:'Mesa de reunião • lado esquerdo, cadeira 4',kind:'sit'},
+ {id:'meeting-seat-h',x:1144,y:378,sitX:1138,direction:'left',label:'Mesa de reunião • lado direito, cadeira 4',kind:'sit'},
+ // Sala de projetos: as cadeiras ficam diante das mesas; avatar permanece no centro do assento.
+ {id:'project-seat-a',x:1053,y:500,direction:'up',label:'Estação de projetos • mesa esquerda',kind:'sit'},
+ {id:'project-seat-b',x:1150,y:500,direction:'up',label:'Estação de projetos • mesa direita',kind:'sit'},
 ];
  // Cada estação é uma zona retangular independente alinhada a uma mesa já existente no mapa.
  // As zonas usam os pontos de assento originais, sem alterar o desenho nem as colisões.
@@ -503,11 +503,14 @@ const seats=[
  }
  function updateStationDisplayAndShareDock(){updateShareControls();updateShareDock()}
 
-function nearestSeat(){
+function nearestSeat(kind=null){
   return seats
-    .filter(s=>!collision(s.x,s.y))
+    .filter(s=>(!kind||s.kind===kind)&&!collision(s.x,s.y))
     .map(s=>({...s,d:Math.hypot(player.x-s.x,player.y-s.y)}))
     .sort((a,b)=>a.d-b.d)[0];
+}
+function seatTarget(s){
+  return {x:Number.isFinite(s?.sitX)?s.sitX:s.x,y:Number.isFinite(s?.sitY)?s.sitY:s.y};
 }
 function standUp(){
   if(!player.sitting&&!player.resting)return false;
@@ -525,10 +528,13 @@ function interact(){
   if(player.sitting||player.resting){standUp();return}
   const s=nearestSeat();
   if(s&&s.d<42){
-    // Revalida o ponto completo antes de mover o personagem.
-    if(collision(s.x,s.y)){toast('Esse lugar está bloqueado.');return}
-    player.x=s.x;
-    player.y=s.y;
+    // O hitbox permanece no assento; o ponto de encaixe coloca o corpo na borda frontal,
+    // como em um personagem realmente sentado (sem esconder o encosto da cadeira).
+    const target=seatTarget(s);
+    if(collision(target.x,target.y)){toast('Esse lugar está bloqueado.');return}
+    player.x=target.x;
+    player.y=target.y;
+    player.direction=s.direction||player.direction;
     player.sitting=s.kind==='sit';
     player.resting=s.kind==='lie';
     player.seatId=s.id;
@@ -665,6 +671,17 @@ function setCameraMode(mode){const previous=camera.mode;camera.mode=mode==='foll
   if(pose==='sit'&&player.sitting){standUp();refreshPoseButtons();return}
   if(pose==='lie'&&player.resting){standUp();refreshPoseButtons();return}
   player.sitting=pose==='sit';player.resting=pose==='lie';player.seatId=null;player.walking=false;
+  // Ao usar o botão SENTAR perto de uma cadeira, encaixa o avatar nela.
+  // Longe das cadeiras, continua permitindo sentar livremente em qualquer lugar.
+  if(pose==='sit'){
+   const s=nearestSeat('sit');
+   if(s&&s.d<42){
+    const target=seatTarget(s);
+    if(!collision(target.x,target.y)){
+     player.x=target.x;player.y=target.y;player.direction=s.direction||player.direction;player.seatId=s.id;
+    }
+   }
+  }
   setAction(pose==='sit'?'Sentou-se no local':'Deitou-se no local');sendMove(true);refreshPoseButtons();
  }
  function refreshPoseButtons(){
