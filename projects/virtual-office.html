@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090710">
-<title>FOGAÇA.DEV // Virtual Office</title>
+<title>FOGAÇA.DEV // Virtual Office // Pixel Art Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -48,10 +48,10 @@ main{width:min(1500px,100%);margin:auto;padding:22px clamp(10px,2vw,26px) 26px}
   </div>
   <div class="layout">
     <section class="game-panel">
-      <div class="panelbar"><span>MAP: <strong>FOGACA_HEADQUARTERS</strong></span><span class="room-label" id="roomLabel">AGUARDANDO ENTRADA</span></div>
+      <div class="panelbar"><span>MAP: <strong>FOGACA_HEADQUARTERS // FLOOR 01</strong></span><span class="room-label" id="roomLabel">AGUARDANDO ENTRADA</span></div>
       <div class="canvas-wrap"><canvas id="world" width="1200" height="760" aria-label="Escritório virtual 2D. Use as setas ou WASD para caminhar."></canvas></div>
       <div class="mobile-pad"><div class="pad-grid"><span></span><button data-key="ArrowUp">↑</button><span></span><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div></div>
-      <div class="game-footer"><span>MOVER <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> OU <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> · INTERAGIR <kbd>E</kbd></span><span class="hint">CLIQUE EM ALGUÉM PARA VER O PERFIL</span></div>
+      <div class="game-footer"><span>MOVER <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> OU <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> · INTERAGIR <kbd>E</kbd></span><span class="hint">PIXEL ART · CLIQUE EM ALGUÉM PARA VER O PERFIL</span></div>
     </section>
     <aside class="side-panel">
       <div class="side-head"><strong>CHAT DO ESCRITÓRIO</strong><span id="chatState">AGUARDANDO</span></div>
@@ -74,16 +74,17 @@ main{width:min(1500px,100%);margin:auto;padding:22px clamp(10px,2vw,26px) 26px}
 <!-- Entrada e criação inicial do avatar -->
 <div class="modal" id="welcomeModal">
   <form class="dialog wide" id="welcomeForm">
-    <div class="eyebrow">WELCOME TO THE NETWORK // V0.4</div>
+    <div class="eyebrow">WELCOME TO THE NETWORK // PIXEL ART EDITION</div>
     <h2>ENTRE NO ESCRITÓRIO.</h2>
     <p>Escolha seu nome e monte uma primeira versão do seu personagem. Você não precisa criar uma conta.</p>
     <div class="field"><label for="joinName">Como quer ser chamado?</label><input id="joinName" maxlength="18" autocomplete="nickname" placeholder="Seu nome" required></div>
     <div class="field"><label for="joinAvatar">Tipo de personagem</label><select id="joinAvatar"><option value="human">Clássico</option><option value="business">Profissional</option><option value="gamer">Gamer</option><option value="robot">Robô</option><option value="astronaut">Astronauta</option></select></div>
     <div class="color-row">
       <div class="field"><label for="joinSkin">Pele</label><input type="color" id="joinSkin" value="#e7b58f"></div>
-      <div class="field"><label for="joinHair">Cabelo</label><input type="color" id="joinHair" value="#49334a"></div>
+      <div class="field"><label for="joinHair">Cor do cabelo</label><input type="color" id="joinHair" value="#49334a"></div>
       <div class="field"><label for="joinShirt">Roupa</label><input type="color" id="joinShirt" value="#8b7cf6"></div>
     </div>
+    <div class="field"><label for="joinHairStyle">Penteado</label><select id="joinHairStyle"><option value="short">Curto</option><option value="bob">Chanel</option><option value="long">Comprido</option><option value="curly">Cacheado</option><option value="ponytail">Rabo de cavalo</option><option value="mohawk">Moicano</option><option value="bun">Coque</option><option value="buzz">Raspado</option></select></div>
     <div class="field"><label for="joinAccessory">Acessório</label><select id="joinAccessory"><option value="none">Nenhum</option><option value="glasses">Óculos</option><option value="headphones">Fone de ouvido</option><option value="cap">Boné</option><option value="halo">Aurora / halo</option></select></div>
     <button class="primary" type="submit">ENTRAR NO ESCRITÓRIO →</button>
     <div class="notice">A conexão multiplayer usa um broker MQTT público para demonstração. O nome e as mensagens enviados na sala podem ser vistos por outras pessoas conectadas ao mesmo tópico.</div>
@@ -97,7 +98,8 @@ main{width:min(1500px,100%);margin:auto;padding:22px clamp(10px,2vw,26px) 26px}
     <p>As alterações aparecem no escritório e são compartilhadas com os outros visitantes.</p>
     <div class="field"><label for="editName">Nome</label><input id="editName" maxlength="18" required></div>
     <div class="field"><label for="editAvatar">Tipo de personagem</label><select id="editAvatar"><option value="human">Clássico</option><option value="business">Profissional</option><option value="gamer">Gamer</option><option value="robot">Robô</option><option value="astronaut">Astronauta</option></select></div>
-    <div class="color-row"><div class="field"><label for="editSkin">Pele</label><input type="color" id="editSkin"></div><div class="field"><label for="editHair">Cabelo</label><input type="color" id="editHair"></div><div class="field"><label for="editShirt">Roupa</label><input type="color" id="editShirt"></div></div>
+    <div class="color-row"><div class="field"><label for="editSkin">Pele</label><input type="color" id="editSkin"></div><div class="field"><label for="editHair">Cor do cabelo</label><input type="color" id="editHair"></div><div class="field"><label for="editShirt">Roupa</label><input type="color" id="editShirt"></div></div>
+    <div class="field"><label for="editHairStyle">Penteado</label><select id="editHairStyle"><option value="short">Curto</option><option value="bob">Chanel</option><option value="long">Comprido</option><option value="curly">Cacheado</option><option value="ponytail">Rabo de cavalo</option><option value="mohawk">Moicano</option><option value="bun">Coque</option><option value="buzz">Raspado</option></select></div>
     <div class="field"><label for="editAccessory">Acessório</label><select id="editAccessory"><option value="none">Nenhum</option><option value="glasses">Óculos</option><option value="headphones">Fone de ouvido</option><option value="cap">Boné</option><option value="halo">Aurora / halo</option></select></div>
     <div class="button-row"><button class="secondary" type="button" data-close="customModal">CANCELAR</button><button class="primary" type="submit">SALVAR PERSONAGEM</button></div>
   </form>
@@ -124,7 +126,7 @@ main{width:min(1500px,100%);margin:auto;padding:22px clamp(10px,2vw,26px) 26px}
 // O broker é público e serve para protótipos. Para um produto
 // público/estável, migre para um broker próprio com autenticação.
 const MQTT_URL = 'wss://broker.emqx.io:8084/mqtt';
-const ROOM_ID = 'fogaca-dev-office-v04-main';
+const ROOM_ID = 'fogaca-dev-office-pixel-v05-main';
 const ROOT_TOPIC = `fogaca-dev/virtual-office/${ROOM_ID}`;
 const EVENTS_TOPIC = `${ROOT_TOPIC}/events`;
 const PRESENCE_TOPIC = `${ROOT_TOPIC}/presence`;
@@ -135,6 +137,7 @@ const MOVE_BROADCAST_MS = 75;
 const MAX_CHAT_MESSAGES = 80;
 const WORLD_W = 1200;
 const WORLD_H = 760;
+const HAIR_STYLES = ['short','bob','long','curly','ponytail','mohawk','bun','buzz'];
 
 const canvas = document.getElementById('world');
 const ctx = canvas.getContext('2d');
@@ -155,10 +158,10 @@ let localLastInteraction = 'Explorando o escritório';
 let localActionUntil = 0;
 
 const player = {
-  id: clientId, name: '', x: 590, y: 600,
-  avatar: 'human', skin: '#e7b58f', hair: '#49334a',
+  id: clientId, name: '', x: 880, y: 145,
+  avatar: 'human', skin: '#e7b58f', hair: '#49334a', hairStyle: 'short',
   shirt: '#8b7cf6', accessory: 'none',
-  sitting: false, seatId: null, emote: '', emoteUntil: 0,
+  sitting: false, resting: false, seatId: null, emote: '', emoteUntil: 0,
   action: 'Explorando o escritório', actionUntil: 0,
   lastSeen: Date.now()
 };
@@ -191,23 +194,23 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
 }
 function currentRoom(x = player.x, y = player.y) {
-  if (y < 225 && x < 290) return 'Recepção';
-  if (y < 335 && x >= 290 && x < 675) return 'Escritório aberto';
-  if (y < 240 && x >= 675 && x < 920) return 'Sala de reunião A';
-  if (y < 240 && x >= 920) return 'Sala de reunião B';
-  if (y >= 205 && y < 535 && x < 290) return 'Lounge';
-  if (y >= 335 && y < 535 && x >= 290 && x < 675) return 'Copa';
-  if (y >= 240 && y < 535 && x >= 675 && x < 920) return 'Estúdio';
-  if (y >= 240 && y < 535 && x >= 920) return 'Espaço colaborativo';
-  return 'Jardim';
+  if (x < 260) return 'Fábrica';
+  if (y < 200) return 'Área livre';
+  if (x < 470 && y >= 530) return 'Banheiro';
+  if (x < 470) return 'Sala de descanso';
+  if (x < 695) return 'Copa';
+  if (x < 990) return 'Escritório';
+  if (y < 455) return 'Sala de reunião';
+  if (y < 610) return 'Projetos';
+  return 'Banheiro';
 }
 function snapshot() {
   return {
     id: player.id, name: player.name,
     x: Math.round(player.x), y: Math.round(player.y),
-    avatar: player.avatar, skin: player.skin, hair: player.hair,
+    avatar: player.avatar, skin: player.skin, hair: player.hair, hairStyle: player.hairStyle,
     shirt: player.shirt, accessory: player.accessory,
-    sitting: player.sitting, seatId: player.seatId,
+    sitting: player.sitting, resting: player.resting, seatId: player.seatId,
     action: player.action, actionUntil: player.actionUntil,
     emote: player.emote, emoteUntil: player.emoteUntil,
     room: currentRoom(), ts: Date.now()
@@ -222,10 +225,10 @@ function cleanPeerState(data) {
   return {
     id: safeText(data.id, 40), name: safeText(data.name || 'Visitante', 18),
     x, y, avatar: AVATAR_NAMES[data.avatar] ? data.avatar : 'human',
-    skin: validHex(data.skin, '#e7b58f'), hair: validHex(data.hair, '#49334a'),
+    skin: validHex(data.skin, '#e7b58f'), hair: validHex(data.hair, '#49334a'), hairStyle: HAIR_STYLES.includes(data.hairStyle) ? data.hairStyle : 'short',
     shirt: validHex(data.shirt, '#8b7cf6'),
     accessory: ['none','glasses','headphones','cap','halo'].includes(data.accessory) ? data.accessory : 'none',
-    sitting: !!data.sitting, seatId: safeText(data.seatId || '', 50),
+    sitting: !!data.sitting, resting: !!data.resting, seatId: safeText(data.seatId || '', 50),
     action: safeText(data.action || 'Explorando o escritório', 60),
     actionUntil: Number(data.actionUntil || 0),
     emote: safeText(data.emote || '', 8), emoteUntil: Number(data.emoteUntil || 0),
@@ -265,6 +268,8 @@ function publishMove() {
 function updatePeer(data) {
   const peer = cleanPeerState(data);
   if (!peer) return;
+  const previous = peers.get(peer.id);
+  peer.walkUntil = previous && Math.hypot(peer.x-previous.x, peer.y-previous.y) > 0.5 ? Date.now()+180 : (previous?.walkUntil || 0);
   peers.set(peer.id, peer);
 }
 function removePeer(id) {
@@ -398,157 +403,385 @@ function leaveOffice() {
 }
 
 // =========================================================
-// CENÁRIO: RECEPÇÃO, ESCRITÓRIO, 2 SALAS, LOUNGE, COPA,
-// ESTÚDIO, ÁREA COLABORATIVA E JARDIM
+// MAPA 01 — FÁBRICA, ÁREA LIVRE, DESCANSO, COPA, ESCRITÓRIO
+// E SALAS DE APOIO. A geometria segue a planta enviada.
 // =========================================================
 const rooms = [
-  {x:18,y:18,w:264,h:180,c:'#dce0df',name:'RECEPÇÃO'},
-  {x:300,y:18,w:368,h:302,c:'#dce0df',name:'OPEN OFFICE'},
-  {x:686,y:18,w:228,h:208,c:'#eee9f2',name:'MEETING ROOM A'},
-  {x:932,y:18,w:250,h:208,c:'#e5e0ee',name:'MEETING ROOM B'},
-  {x:18,y:218,w:264,h:290,c:'#e4e0ef',name:'LOUNGE'},
-  {x:300,y:338,w:368,h:170,c:'#e9e5dc',name:'BREAK AREA'},
-  {x:686,y:238,w:228,h:270,c:'#dce0df',name:'CREATIVE STUDIO'},
-  {x:932,y:238,w:250,h:270,c:'#e4e0ef',name:'COLLAB SPACE'},
-  {x:18,y:548,w:1164,h:194,c:'#dce8d8',name:'GARDEN / SOCIAL AREA'}
+  {id:'factory',x:24,y:24,w:232,h:712,c:'#bcc5c3',name:'FÁBRICA',floor:'concrete'},
+  {id:'free',x:274,y:24,w:900,h:174,c:'#e6d4b6',name:'ÁREA LIVRE',floor:'wood'},
+  {id:'rest',x:274,y:212,w:190,h:310,c:'#bcb7dc',name:'SALA DE DESCANSO',floor:'carpet'},
+  {id:'copa',x:482,y:212,w:206,h:310,c:'#e5d9c5',name:'COPA',floor:'tile'},
+  {id:'office',x:706,y:212,w:272,h:512,c:'#aebfc2',name:'ESCRITÓRIO',floor:'carpet'},
+  {id:'meeting',x:996,y:212,w:178,h:238,c:'#d4d0e2',name:'SALA DE REUNIÃO',floor:'tile'},
+  {id:'project',x:996,y:462,w:178,h:140,c:'#c4c8cb',name:'PROJETOS',floor:'tile'},
+  {id:'bath-left',x:274,y:534,w:190,h:190,c:'#d5dedf',name:'BANHEIRO',floor:'bath'},
+  {id:'bath-right',x:996,y:614,w:178,h:110,c:'#d5dedf',name:'BANHEIRO',floor:'bath'}
 ];
+
+// Mesas de trabalho: os monitores ficam voltados para a cadeira.
 const desks = [
-  {id:'reception',x:66,y:108,w:150,label:'Recepção'},
-  {id:'open-a',x:330,y:82,w:125,label:'Estação de trabalho A'},
-  {id:'open-b',x:490,y:82,w:125,label:'Estação de trabalho B'},
-  {id:'open-c',x:330,y:218,w:125,label:'Estação de trabalho C'},
-  {id:'open-d',x:490,y:218,w:125,label:'Estação de trabalho D'},
-  {id:'studio-a',x:710,y:330,w:155,label:'Estúdio criativo'},
-  {id:'studio-b',x:710,y:425,w:155,label:'Bancada do estúdio'},
-  {id:'collab-a',x:958,y:330,w:195,label:'Mesa colaborativa'},
-  {id:'collab-b',x:958,y:425,w:195,label:'Estação compartilhada'}
+  {id:'office-a',x:724,y:252,w:104,h:56,label:'Estação de trabalho 1',chairX:776,chairY:348,side:'south'},
+  {id:'office-b',x:850,y:252,w:104,h:56,label:'Estação de trabalho 2',chairX:902,chairY:348,side:'south'},
+  {id:'office-c',x:724,y:567,w:104,h:56,label:'Estação de trabalho 3',chairX:776,chairY:490,side:'north'},
+  {id:'office-d',x:850,y:567,w:104,h:56,label:'Estação de trabalho 4',chairX:902,chairY:490,side:'north'}
 ];
 const meetingTables = [
-  {id:'meeting-a',x:800,y:105,label:'Reunião na sala A'},
-  {id:'meeting-b',x:1055,y:105,label:'Reunião na sala B'}
+  {id:'meeting-main',x:1050,y:265,w:70,h:132,label:'Reunião na sala principal'}
 ];
 const sofas = [
-  {id:'lounge-sofa',x:55,y:285,w:160,label:'Sofá do lounge'},
-  {id:'garden-bench',x:470,y:625,w:150,label:'Banco do jardim'},
-  {id:'garden-bench-2',x:850,y:625,w:150,label:'Banco do jardim'}
+  {id:'free-sofa',x:540,y:82,w:150,label:'Sofá da área livre'},
+  {id:'rest-sofa',x:302,y:330,w:125,label:'Sofá da sala de descanso'}
+];
+const puffs = [
+  {id:'puff-a',x:320,y:260,label:'Puff da sala de descanso'},
+  {id:'puff-b',x:415,y:260,label:'Puff da sala de descanso'},
+  {id:'puff-c',x:320,y:445,label:'Puff da sala de descanso'},
+  {id:'puff-d',x:415,y:445,label:'Puff da sala de descanso'}
 ];
 const seats = [];
-for (const d of desks) seats.push({id:`seat-${d.id}`,x:d.x+d.w/2,y:d.y+61,label:d.label,station:true});
+for (const d of desks) seats.push({id:`seat-${d.id}`,x:d.chairX,y:d.chairY,label:d.label,station:true});
 seats.push(
-  {id:'seat-lounge-1',x:92,y:343,label:'Sofá do lounge',station:false},
-  {id:'seat-lounge-2',x:177,y:343,label:'Sofá do lounge',station:false},
-  {id:'seat-garden-1',x:510,y:667,label:'Banco do jardim',station:false},
-  {id:'seat-garden-2',x:890,y:667,label:'Banco do jardim',station:false},
-  {id:'seat-meeting-a-1',x:755,y:150,label:'Mesa de reunião A',station:false},
-  {id:'seat-meeting-a-2',x:845,y:150,label:'Mesa de reunião A',station:false},
-  {id:'seat-meeting-b-1',x:1005,y:150,label:'Mesa de reunião B',station:false},
-  {id:'seat-meeting-b-2',x:1095,y:150,label:'Mesa de reunião B',station:false}
+  {id:'seat-rest-1',x:322,y:355,label:'Sofá da sala de descanso',station:false},
+  {id:'seat-rest-2',x:405,y:355,label:'Sofá da sala de descanso',station:false},
+  {id:'seat-free-1',x:575,y:145,label:'Sofá da área livre',station:false},
+  {id:'seat-free-2',x:655,y:145,label:'Sofá da área livre',station:false},
+  {id:'seat-meeting-1',x:1030,y:285,label:'Mesa da sala de reunião',station:false},
+  {id:'seat-meeting-2',x:1140,y:285,label:'Mesa da sala de reunião',station:false},
+  {id:'seat-meeting-3',x:1030,y:385,label:'Mesa da sala de reunião',station:false},
+  {id:'seat-meeting-4',x:1140,y:385,label:'Mesa da sala de reunião',station:false},
+  ...puffs.map(p=>({id:`seat-${p.id}`,x:p.x,y:p.y+23,label:p.label,station:false,resting:true}))
 );
 const interactables = [
-  {id:'coffee',x:370,y:390,r:38,label:'Máquina de café',text:'Pegou um café na copa.'},
-  {id:'whiteboard-a',x:705,y:265,r:38,label:'Quadro de ideias',text:'Está compartilhando uma ideia no quadro.'},
-  {id:'whiteboard-b',x:950,y:265,r:38,label:'Quadro colaborativo',text:'Está anotando ideias para o time.'},
-  {id:'printer',x:620,y:390,r:38,label:'Impressora',text:'Está usando a impressora.'},
-  {id:'garden',x:1080,y:675,r:48,label:'Jardim',text:'Está aproveitando o jardim.'}
+  {id:'factory-line',x:135,y:145,r:58,label:'Linha de produção',text:'Está acompanhando a linha de produção.'},
+  {id:'coffee',x:539,y:268,r:42,label:'Máquina de café',text:'Pegou um café na copa.'},
+  {id:'fridge',x:531,y:495,r:42,label:'Geladeira',text:'Está procurando algo na geladeira.'},
+  {id:'meeting-board',x:1032,y:238,r:42,label:'Tela da reunião',text:'Está compartilhando uma ideia na reunião.'},
+  {id:'project-screen',x:1077,y:491,r:42,label:'Painel de projetos',text:'Está apresentando um projeto.'}
 ];
+
+// Colisões de paredes e móveis. As portas ficam como aberturas entre paredes.
 const obstacles = [
-  // Balcão e estações. As cadeiras ficam livres abaixo das mesas.
-  [60,82,162,58],
-  [324,48,137,65],[484,48,137,65],
-  [324,184,137,65],[484,184,137,65],
-  [704,296,167,66],[704,391,167,66],
-  [952,296,207,66],[952,391,207,66],
-  // Mesas de reunião e mobiliário.
-  [760,70,80,67],[1015,70,80,67],
-  // Lounge.
-  [50,275,172,42],[108,385,75,43],
-  // Copa / balcão.
-  [330,365,100,35],[485,365,150,35],
-  // Jardim, canteiros e vasos.
-  [52,572,55,32],[1080,570,55,38]
+  // Máquinas, esteira e bancadas da fábrica.
+  [42,62,82,88],[151,62,82,88],[42,590,82,80],[151,590,82,80],[55,294,170,96],
+  // Divisória fábrica / escritório e paredes internas (com portas livres).
+  [260,24,12,292],[260,408,12,328],
+  [274,198,260,12],[604,198,270,12],[944,198,230,12],
+  [468,212,12,128],[468,396,12,126],
+  [692,212,12,128],[692,396,12,328],
+  [982,212,12,78],[982,370,12,232],[982,614,12,110],
+  [274,526,78,12],[390,526,74,12],
+  [996,454,58,12],[1110,454,64,12],
+  [996,606,70,12],[1120,606,54,12],
+  // Estações de trabalho: tampo e equipamento.
+  [720,248,112,66],[846,248,112,66],
+  [720,563,112,66],[846,563,112,66],
+  // Copa, sofá e mesa de reunião.
+  [500,300,164,36],[500,435,164,36],
+  [538,78,155,42],[300,326,130,40],
+  [1046,260,78,142],
+  // Sanitários.
+  [292,568,46,52],[394,568,46,52],[1015,640,45,45]
 ];
-function drawFloorRect(room) {
-  ctx.fillStyle = room.c;
-  ctx.fillRect(room.x, room.y, room.w, room.h);
-  ctx.strokeStyle = '#c4c5cc'; ctx.lineWidth = 2;
-  ctx.strokeRect(room.x, room.y, room.w, room.h);
-  ctx.save(); ctx.beginPath(); ctx.rect(room.x+3, room.y+3, room.w-6, room.h-6); ctx.clip();
-  ctx.strokeStyle = '#ffffff48'; ctx.lineWidth = 1;
-  for (let x = room.x + 11; x < room.x + room.w; x += 30) {
-    for (let y = room.y + 11; y < room.y + room.h; y += 30) {
-      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+10,y); ctx.stroke();
+
+function roundedRect(x,y,w,h,r,fill,stroke=null,line=1) {
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}
+}
+function drawWoodFloor(room) {
+  const {x,y,w,h}=room;
+  ctx.fillStyle=room.c;ctx.fillRect(x,y,w,h);
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  for(let row=0;row<Math.ceil(h/24);row++){
+    const yy=y+row*24;
+    const offset=(row%2)*38;
+    for(let xx=x-40+offset;xx<x+w+40;xx+=76){
+      ctx.fillStyle=row%2?'#f3e4ca55':'#b88f6440';
+      ctx.fillRect(xx,yy,74,22);
+      ctx.strokeStyle='#ad896544';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(xx,yy+22);ctx.lineTo(xx+74,yy+22);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(xx+74,yy);ctx.lineTo(xx+74,yy+22);ctx.stroke();
     }
   }
   ctx.restore();
-  ctx.fillStyle = '#796b91'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
-  ctx.fillText(room.name, room.x+10, room.y+16);
+}
+function drawConcreteFloor(room) {
+  const {x,y,w,h}=room;
+  ctx.fillStyle=room.c;ctx.fillRect(x,y,w,h);
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  for(let xx=x+8;xx<x+w;xx+=34){
+    ctx.strokeStyle='#ffffff35';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(xx,y);ctx.lineTo(xx,y+h);ctx.stroke();
+  }
+  for(let yy=y+8;yy<y+h;yy+=34){
+    ctx.strokeStyle='#64716f24';ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();
+  }
+  // Discretas marcas de concreto.
+  for(let i=0;i<34;i++){
+    const sx=x+((i*47+19)%(w-10)), sy=y+((i*71+31)%(h-10));
+    ctx.fillStyle=i%2?'#ffffff25':'#6e797622';ctx.fillRect(sx,sy,2,2);
+  }
+  ctx.restore();
+}
+function drawCarpetFloor(room) {
+  const {x,y,w,h}=room;
+  ctx.fillStyle=room.c;ctx.fillRect(x,y,w,h);
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  for(let yy=y+4,row=0;yy<y+h;yy+=22,row++){
+    for(let xx=x+4+(row%2)*11;xx<x+w;xx+=22){
+      ctx.fillStyle=(row%2)?'#ffffff18':'#626c9d18';
+      ctx.fillRect(xx,yy,11,11);
+      ctx.fillStyle='#ffffff12';ctx.fillRect(xx+11,yy+11,10,10);
+    }
+  }
+  ctx.restore();
+}
+function drawTileFloor(room) {
+  const {x,y,w,h}=room;
+  ctx.fillStyle=room.c;ctx.fillRect(x,y,w,h);
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  for(let xx=x;xx<x+w;xx+=28){ctx.strokeStyle='#89939a35';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,y);ctx.lineTo(xx,y+h);ctx.stroke();}
+  for(let yy=y;yy<y+h;yy+=28){ctx.strokeStyle='#ffffff60';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();}
+  ctx.restore();
+}
+function drawRoom(room) {
+  if(room.floor==='wood')drawWoodFloor(room);
+  else if(room.floor==='concrete')drawConcreteFloor(room);
+  else if(room.floor==='carpet')drawCarpetFloor(room);
+  else drawTileFloor(room);
+  // Nome do ambiente sobre uma placa translúcida, não pintado no chão.
+  ctx.font='700 11px Inter, sans-serif';ctx.textAlign='left';
+  const label=room.name;const lw=ctx.measureText(label).width+18;
+  roundedRect(room.x+10,room.y+9,lw,21,6,'#f8f5efc9','#ffffff90',1);
+  ctx.fillStyle='#59606b';ctx.fillText(label,room.x+19,room.y+23);
+}
+function drawWall(x1,y1,x2,y2,width=13) {
+  ctx.lineCap='square';ctx.lineJoin='miter';
+  ctx.strokeStyle='#34343c';ctx.lineWidth=width+4;ctx.beginPath();ctx.moveTo(x1+2,y1+4);ctx.lineTo(x2+2,y2+4);ctx.stroke();
+  ctx.strokeStyle='#7c7774';ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.strokeStyle='#f4eee3';ctx.lineWidth=Math.max(2,width-6);ctx.beginPath();ctx.moveTo(x1-1,y1-2);ctx.lineTo(x2-1,y2-2);ctx.stroke();
+  ctx.strokeStyle='#ffffff88';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x1-2,y1-4);ctx.lineTo(x2-2,y2-4);ctx.stroke();
+}
+function drawWalls() {
+  // Fachada externa com profundidade e borda interna clara.
+  drawWall(22,22,1178,22,14);
+  drawWall(22,22,22,738,14);
+  drawWall(1178,22,1178,738,14);
+  drawWall(22,738,1178,738,14);
+  // Divisão da fábrica e divisórias internas com vãos de circulação.
+  drawWall(266,28,266,316,12);drawWall(266,410,266,732,12);
+  drawWall(274,204,500,204,11);drawWall(570,204,845,204,11);drawWall(915,204,1172,204,11);
+  drawWall(474,214,474,335,11);drawWall(474,399,474,522,11);
+  drawWall(698,214,698,334,11);drawWall(698,398,698,730,11);
+  drawWall(990,214,990,292,11);drawWall(990,374,990,602,11);drawWall(990,614,990,730,11);
+  drawWall(278,530,345,530,11);drawWall(394,530,470,530,11);
+  drawWall(998,456,1050,456,11);drawWall(1110,456,1170,456,11);
+  drawWall(998,608,1064,608,11);drawWall(1120,608,1170,608,11);
+  // Pequenas soleiras nos vãos de portas.
+  ctx.fillStyle='#b18d70';ctx.fillRect(255,335,22,5);ctx.fillRect(463,337,22,5);ctx.fillRect(687,337,22,5);ctx.fillRect(979,335,22,5);
 }
 function drawPlant(x,y,scale=1) {
-  ctx.fillStyle='#946947';ctx.fillRect(x-7*scale,y+4*scale,14*scale,12*scale);
-  ctx.fillStyle='#35865d';
-  [[0,-11],[-8,-4],[8,-4],[-5,5],[6,5]].forEach(([dx,dy])=>{
-    ctx.beginPath();ctx.ellipse(x+dx*scale,y+dy*scale,6*scale,11*scale,0,0,Math.PI*2);ctx.fill();
+  // Vaso com sombra, borda e folhas em camadas.
+  ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(x+2*scale,y+12*scale,12*scale,5*scale,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#9b5d3e';ctx.fillRect(x-8*scale,y+1*scale,16*scale,14*scale);
+  ctx.fillStyle='#d38b5e';ctx.fillRect(x-7*scale,y+1*scale,14*scale,3*scale);
+  const sway=Math.sin(performance.now()/550+x)*1.4;
+  ctx.fillStyle='#267653';
+  [[0,-14],[-10,-7],[10,-7],[-7,3],[7,3],[0,-2]].forEach(([dx,dy],i)=>{
+    ctx.save();ctx.translate(x+dx*scale,y+dy*scale);ctx.rotate((i%2?-.18:.18)+sway*.015);
+    ctx.beginPath();ctx.ellipse(0,0,6*scale,12*scale,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#56a978';ctx.beginPath();ctx.ellipse(-1*scale,-2*scale,3*scale,8*scale,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle='#267653';
   });
 }
+function drawPuff(p) {
+  ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(p.x+3,p.y+14,24,10,0,0,Math.PI*2);ctx.fill();
+  roundedRect(p.x-23,p.y-12,46,35,10,'#39976b','#1f684c',3);
+  roundedRect(p.x-18,p.y-9,36,27,8,'#69c58a','#9be2a6',2);
+  ctx.strokeStyle='#2c875e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-12,p.y);ctx.quadraticCurveTo(p.x,p.y+7,p.x+12,p.y);ctx.stroke();
+  ctx.fillStyle='#c6f5ca';ctx.fillRect(p.x-11,p.y-6,7,3);
+}
+function drawChair(x,y,rotation=0) {
+  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);
+  // Rodízios e base
+  ctx.fillStyle='#3b4354';
+  [[-12,9],[12,9],[-12,-9],[12,-9]].forEach(([dx,dy])=>{ctx.beginPath();ctx.arc(dx,dy,3.5,0,Math.PI*2);ctx.fill();});
+  ctx.fillStyle='#9ba9ad';ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#d5dddd';ctx.beginPath();ctx.arc(0,-1,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#849398';ctx.beginPath();ctx.roundRect(-11,-18,22,10,4);ctx.fill();
+  ctx.fillStyle='#dbe3e1';ctx.fillRect(-7,-16,14,2);
+  ctx.restore();
+}
 function drawDesk(d) {
-  ctx.fillStyle='#966744';ctx.fillRect(d.x,d.y,d.w,34);
-  ctx.fillStyle='#c58b5b';ctx.fillRect(d.x+3,d.y+3,d.w-6,27);
-  ctx.fillStyle='#303748';ctx.fillRect(d.x+d.w/2-16,d.y-23,32,23);
-  ctx.fillStyle='#77a9bb';ctx.fillRect(d.x+d.w/2-12,d.y-20,24,15);
-  ctx.fillStyle='#d7e4e8';ctx.fillRect(d.x+d.w/2-8,d.y-17,15,2);
-  ctx.fillStyle='#e4c78f';ctx.fillRect(d.x+d.w/2-4,d.y+34,8,9);
-  ctx.fillStyle='#566071';ctx.fillRect(d.x+d.w/2-12,d.y+43,24,5);
+  // Sombra projetada e tampo de madeira em três níveis.
+  ctx.fillStyle='#0003';ctx.beginPath();ctx.roundRect(d.x+4,d.y+7,d.w,d.h,5);ctx.fill();
+  ctx.fillStyle='#754a35';ctx.fillRect(d.x,d.y+5,d.w,d.h);
+  ctx.fillStyle='#b77c52';ctx.fillRect(d.x+2,d.y+2,d.w-4,d.h-5);
+  ctx.fillStyle='#e0ae7b';ctx.fillRect(d.x+5,d.y+5,d.w-10,4);
+  ctx.fillStyle='#8b583d';ctx.fillRect(d.x+5,d.y+d.h-5,d.w-10,4);
+  // pés de mesa
+  ctx.fillStyle='#614633';ctx.fillRect(d.x+8,d.y+d.h-1,7,8);ctx.fillRect(d.x+d.w-15,d.y+d.h-1,7,8);
+  const mx=d.x+d.w/2,my=d.side==='south'?d.y+13:d.y+d.h-13;
+  const screenPulse=(Math.sin(performance.now()/230+mx)*.5+.5);
+  // monitor: base, suporte, moldura, tela azul e brilho animado
+  ctx.fillStyle='#30384a';ctx.fillRect(mx-5,my+2,10,9);
+  roundedRect(mx-22,my-17,44,29,3,'#273246','#66758a',2);
+  roundedRect(mx-18,my-13,36,21,2,'#28758d','#172b42',1);
+  ctx.fillStyle='#78d8ed';ctx.fillRect(mx-14,my-9,16,3);
+  ctx.fillStyle='#a8f0ef';ctx.fillRect(mx+5,my-9,7,3);
+  ctx.fillStyle='#5bc3dd';ctx.fillRect(mx-14,my-3,27,2);
+  ctx.fillStyle='#b9f5ed';ctx.fillRect(mx-14,my+2,17,2);
+  ctx.fillStyle=`rgba(210,255,255,${.12+screenPulse*.26})`;ctx.fillRect(mx-15+(screenPulse*22),my-12,3,18);
+  ctx.fillStyle='#20293a';ctx.fillRect(mx-13,my+17,26,5);
+  // Teclado e mouse
+  ctx.fillStyle='#445064';roundedRect(d.x+d.w/2-18,d.y+d.h-14,36,7,2,'#46536a','#273247',1);
+  ctx.fillStyle='#7e8ea5';ctx.fillRect(d.x+d.w/2-12,d.y+d.h-11,24,1);
+  ctx.fillStyle='#49556a';ctx.beginPath();ctx.ellipse(d.x+d.w/2+30,d.y+d.h-10,4,6,0,0,Math.PI*2);ctx.fill();
 }
-function drawRoundTable(x,y) {
-  ctx.fillStyle='#a6744d';ctx.beginPath();ctx.ellipse(x,y,43,29,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#d2a070';ctx.beginPath();ctx.ellipse(x,y-4,40,25,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#8b5cf6';ctx.fillRect(x-4,y-12,8,8);
+function drawCouch(x,y,w=130) {
+  ctx.fillStyle='#0003';ctx.beginPath();ctx.roundRect(x+4,y+8,w,42,9);ctx.fill();
+  roundedRect(x,y,w,43,8,'#86543f','#613c31',3);
+  roundedRect(x+6,y+5,w-12,30,6,'#c18a63','#e0ae80',2);
+  ctx.fillStyle='#dca77a';
+  for(let i=0;i<Math.floor(w/43);i++)roundedRect(x+11+i*40,y+10,34,19,5,'#dca77a','#ad7957',1);
+  ctx.fillStyle='#704733';ctx.fillRect(x-3,y+10,5,28);ctx.fillRect(x+w-2,y+10,5,28);
 }
-function drawSofa(s) {
-  const w=s.w;
-  ctx.fillStyle='#a66b43';ctx.fillRect(s.x,s.y,w,39);
-  ctx.fillStyle='#d49a66';ctx.fillRect(s.x+7,s.y+5,w-14,27);
-  ctx.fillStyle='#b77c4d';ctx.fillRect(s.x-5,s.y-3,10,45);ctx.fillRect(s.x+w-5,s.y-3,10,45);
-  ctx.fillStyle='#e7b27e';ctx.fillRect(s.x+15,s.y+10,w/2-18,16);ctx.fillRect(s.x+w/2+3,s.y+10,w/2-18,16);
+function drawCoffeeMachine(x,y) {
+  ctx.fillStyle='#0003';ctx.fillRect(x+3,y+5,39,48);
+  roundedRect(x,y,39,47,4,'#59677a','#293449',2);
+  roundedRect(x+5,y+5,29,17,2,'#9be3e9','#344e63',1);
+  ctx.fillStyle='#4b5668';ctx.fillRect(x+8,y+27,23,9);
+  ctx.fillStyle='#9b6547';ctx.fillRect(x+13,y+37,13,5);
+  ctx.fillStyle='#f4f0e8';ctx.fillRect(x+14,y+24,10,5);
 }
-function drawWhiteboard(x,y,w=75) {
-  ctx.fillStyle='#765c4d';ctx.fillRect(x,y,w,5);
-  ctx.fillStyle='#f3f0e4';ctx.fillRect(x+3,y+3,w-6,37);
-  ctx.fillStyle='#8b5cf6';ctx.fillRect(x+10,y+12,20,3);
-  ctx.fillStyle='#58a9a4';ctx.fillRect(x+39,y+20,22,3);
+function drawMachine(x,y,w=80,h=80) {
+  ctx.fillStyle='#0003';ctx.fillRect(x+5,y+8,w,h);
+  roundedRect(x,y,w,h,5,'#68767b','#35464d',3);
+  ctx.fillStyle='#aebcbd';ctx.fillRect(x+7,y+7,w-14,12);
+  ctx.fillStyle='#324452';ctx.fillRect(x+9,y+25,w-18,h-34);
+  ctx.fillStyle='#77c8d6';ctx.fillRect(x+15,y+31,w-30,13);
+  ctx.fillStyle='#d3a15e';ctx.fillRect(x+16,y+h-17,w-32,5);
+  ctx.fillStyle='#424f55';ctx.fillRect(x+12,y+h-9,8,5);ctx.fillRect(x+w-20,y+h-9,8,5);
+  ctx.fillStyle='#edc47d';ctx.beginPath();ctx.arc(x+w-14,y+31,3,0,Math.PI*2);ctx.fill();
+}
+function drawToilet(x,y) {
+  ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(x+2,y+22,18,8,0,0,Math.PI*2);ctx.fill();
+  roundedRect(x-13,y-6,26,14,3,'#e9eeee','#9ba9ad',2);
+  ctx.fillStyle='#f9fbfa';ctx.beginPath();ctx.ellipse(x,y+12,13,17,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#aebabe';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y+12,8,11,0,0,Math.PI*2);ctx.stroke();
+}
+function drawSink(x,y) {
+  roundedRect(x-18,y-11,36,23,4,'#81939b','#52636d',2);
+  roundedRect(x-14,y-8,28,16,4,'#f1f4f2','#b7c6c8',1);
+  ctx.fillStyle='#76b8c7';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+}
+function drawFactory() {
+  // Linha de produção e bancadas industriais.
+  drawMachine(44,70,82,88);drawMachine(151,70,82,88);
+  drawMachine(44,592,82,80);drawMachine(151,592,82,80);
+  // Esteira central com módulos repetidos.
+  ctx.fillStyle='#4d5d61';ctx.fillRect(55,300,170,90);
+  ctx.fillStyle='#89999a';ctx.fillRect(55,294,170,12);
+  ctx.fillStyle='#c5d0ce';ctx.fillRect(61,310,158,67);
+  for(let x=70;x<220;x+=25){ctx.fillStyle='#66787a';ctx.fillRect(x,315,17,56);ctx.fillStyle='#c9d5d1';ctx.fillRect(x+3,320,11,46);}
+  // Caixas e paletes.
+  for(let i=0;i<3;i++){
+    const x=45+i*63;
+    ctx.fillStyle='#78583e';ctx.fillRect(x,470,49,42);
+    ctx.fillStyle='#b98758';ctx.fillRect(x+3,473,43,34);
+    ctx.strokeStyle='#805b3d';ctx.beginPath();ctx.moveTo(x+4,476);ctx.lineTo(x+44,504);ctx.moveTo(x+44,476);ctx.lineTo(x+4,504);ctx.stroke();
+  }
+  ctx.fillStyle='#e2c38c';ctx.fillRect(42,190,198,4);
+  ctx.fillStyle='#657274';ctx.font='10px Share Tech Mono';ctx.fillText('PRODUÇÃO // SETOR A',42,215);
+}
+function drawBathroom(x,y,w,h) {
+  // Sanitário compacto no lado direito; conjunto duplo no banheiro principal.
+  ctx.fillStyle='#aebfc0';ctx.fillRect(x+12,y+17,w-24,5);
+  if(h<140){
+    drawToilet(x+48,y+46);drawSink(x+w-47,y+72);
+    ctx.fillStyle='#aab8bb';ctx.fillRect(x+16,y+91,w-32,3);
+    return;
+  }
+  drawToilet(x+44,y+48);drawToilet(x+w-45,y+48);
+  drawSink(x+45,y+h-37);drawSink(x+w-45,y+h-37);
+  ctx.fillStyle='#aab8bb';ctx.fillRect(x+14,y+78,w-28,4);
+  ctx.fillStyle='#8da0a3';ctx.fillRect(x+18,y+82,4,h-120);ctx.fillRect(x+w-22,y+82,4,h-120);
+}
+function drawMeetingRoom() {
+  // Mesa alongada com acabamento de madeira e cadeiras nas laterais.
+  ctx.fillStyle='#0003';ctx.fillRect(1053,270,76,139);
+  ctx.fillStyle='#754c37';ctx.fillRect(1047,260,78,143);
+  ctx.fillStyle='#c08a5c';ctx.fillRect(1052,265,68,132);
+  ctx.fillStyle='#e0b27e';ctx.fillRect(1057,270,58,122);
+  ctx.fillStyle='#8d5c40';ctx.fillRect(1059,275,54,4);
+  for(const y of [285,335,385]){
+    drawChair(1025,y,-Math.PI/2);drawChair(1147,y,Math.PI/2);
+  }
+  // Tela de apresentação e planta.
+  roundedRect(1010,225,45,27,3,'#374357','#202b3d',2);
+  roundedRect(1014,229,37,18,2,'#54a9c2','#203f5a',1);
+  drawPlant(1150,235,.8);
 }
 function drawOffice() {
   ctx.clearRect(0,0,WORLD_W,WORLD_H);
-  ctx.fillStyle='#e9e1d5';ctx.fillRect(0,0,WORLD_W,WORLD_H);
-  rooms.forEach(drawFloorRect);
-  // Plantas e decoração.
-  drawPlant(37,48);drawPlant(255,54);drawPlant(268,465);drawPlant(44,480);
-  drawPlant(645,48);drawPlant(900,47);drawPlant(1150,48);drawPlant(700,490);
-  drawPlant(1145,490);drawPlant(120,700,1.2);drawPlant(1080,720,1.2);
-  // Estações individuais e recepção.
-  desks.forEach(drawDesk);
-  // Salas de reunião.
-  meetingTables.forEach(t=>drawRoundTable(t.x,t.y));
-  // Sofás / bancos.
-  sofas.forEach(drawSofa);
-  // Copa e objetos interativos.
-  ctx.fillStyle='#a16e4a';ctx.fillRect(330,365,100,35);ctx.fillStyle='#d8a273';ctx.fillRect(334,369,92,26);
-  ctx.fillStyle='#303748';ctx.fillRect(347,339,28,24);ctx.fillStyle='#8bd0d3';ctx.fillRect(351,343,20,13);
-  ctx.fillStyle='#a16e4a';ctx.fillRect(485,365,150,35);ctx.fillStyle='#d8a273';ctx.fillRect(489,369,142,26);
-  // Quadro branco e impressora.
-  drawWhiteboard(692,248,85);drawWhiteboard(941,248,85);
-  ctx.fillStyle='#555d70';ctx.fillRect(602,372,34,30);ctx.fillStyle='#dce5e9';ctx.fillRect(607,367,24,7);
-  // Sofás e áreas comuns com pequenas mesas.
-  drawRoundTable(143,420);drawRoundTable(590,680);
-  // Separadores baixos e portas abertas.
-  ctx.fillStyle='#b99b83';ctx.fillRect(286,35,5,90);ctx.fillRect(673,35,5,90);ctx.fillRect(919,35,5,90);
-  ctx.fillStyle='#e8d9c6';ctx.fillRect(284,65,9,40);ctx.fillRect(671,65,9,40);ctx.fillRect(917,65,9,40);
-  // Posições de cadeiras discretas.
-  ctx.fillStyle='#596276';
-  seats.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y+4,8,0,Math.PI*2);ctx.fill();});
-  // Microindicadores de interação.
-  ctx.fillStyle='#8b5cf6';ctx.font='bold 10px monospace';ctx.textAlign='center';
-  ctx.fillText('E',370,422);ctx.fillText('E',747,303);ctx.fillText('E',992,303);
+  ctx.fillStyle='#c9c7c0';ctx.fillRect(0,0,WORLD_W,WORLD_H);
+  // Salas e respectivos padrões de piso.
+  rooms.forEach(drawRoom);
+  // Iluminação suave e detalhe de chão na área livre.
+  const glow=ctx.createRadialGradient(720,105,8,720,105,390);
+  glow.addColorStop(0,'#fff6df38');glow.addColorStop(1,'#fff6df00');
+  ctx.fillStyle=glow;ctx.fillRect(274,24,900,174);
+  // Objetos por ambiente.
+  drawFactory();
+  drawCouch(540,78,150);
+  drawPlant(320,90,1.1);drawPlant(1100,85,1.1);drawPlant(870,110,.9);
+  // Área de descanso: sofá e quatro puffs verdes para deitar.
+  drawCouch(305,330,125);
+  puffs.forEach(drawPuff);
+  drawRoundTable(366,405);
+  drawPlant(445,245,.8);
+  // Copa: duas bancadas, máquina de café, pia e geladeira.
+  roundedRect(500,296,164,41,4,'#754c36','#53372c',2);
+  roundedRect(504,299,156,30,3,'#c18a5c','#e1b17e',1);
+  roundedRect(500,432,164,41,4,'#754c36','#53372c',2);
+  roundedRect(504,435,156,30,3,'#c18a5c','#e1b17e',1);
+  drawCoffeeMachine(520,245);drawSink(635,255);
+  // Geladeira com puxador e brilho.
+  roundedRect(505,478,52,35,4,'#91aab1','#586c77',2);
+  ctx.fillStyle='#d5e8e8';ctx.fillRect(511,483,40,23);ctx.fillStyle='#647d86';ctx.fillRect(544,489,2,11);
+  drawPlant(650,382,.7);
+  // Escritório: quatro mesas com monitores azuis voltados para cadeiras cinza.
+  desks.forEach(d=>{
+    drawDesk(d);
+    const rot=d.side==='south'?Math.PI:0;
+    drawChair(d.chairX,d.chairY,rot);
+  });
+  // Equipamentos e detalhes compartilhados do escritório.
+  roundedRect(731,395,238,32,5,'#72858b','#42565f',2);
+  ctx.fillStyle='#9cb0b4';ctx.fillRect(741,401,218,4);
+  ctx.fillStyle='#5e7278';ctx.fillRect(748,410,204,10);
+  drawPlant(954,235,.72);drawPlant(954,690,.75);
+  // Sala de reunião e área de projetos.
+  drawMeetingRoom();
+  roundedRect(1017,492,132,58,5,'#81563e','#53392e',3);
+  roundedRect(1022,497,122,46,3,'#d09a68','#e5bd8c',1);
+  roundedRect(1051,476,53,31,3,'#30394c','#1b2637',2);
+  roundedRect(1055,480,45,22,2,'#4ca5be','#193e57',1);
+  ctx.fillStyle='#d6f6ef';ctx.fillRect(1060,485,18,3);ctx.fillRect(1060,492,30,2);
+  drawChair(1083,566,0);
+  // Banheiros nos dois extremos inferiores.
+  drawBathroom(274,534,190,190);
+  drawBathroom(996,614,178,110);
+  // Paredes e profundidade: por último, para ficarem à frente do piso.
+  drawWalls();
+  // Sombras de rodapé / brilho na face interna das paredes.
+  ctx.fillStyle='#00000012';ctx.fillRect(28,30,1144,5);
+}
+
+function drawRoundTable(x,y) {
+  ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x+3,y+7,34,19,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#86583d';ctx.beginPath();ctx.ellipse(x,y+2,34,20,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#d2a070';ctx.beginPath();ctx.ellipse(x,y-3,32,18,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f0c58f';ctx.beginPath();ctx.ellipse(x-7,y-8,10,4,-.2,0,Math.PI*2);ctx.fill();
 }
 
 // =========================================================
@@ -556,48 +789,94 @@ function drawOffice() {
 // =========================================================
 function drawAvatar(p, isMe=false) {
   const x=p.x, y=p.y;
-  ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,y+13,12,5,0,0,Math.PI*2);ctx.fill();
-  if (p.avatar === 'robot') {
-    ctx.fillStyle='#aebbc8';ctx.fillRect(x-8,y-17,16,16);
-    ctx.fillStyle='#39445a';ctx.fillRect(x-5,y-12,3,3);ctx.fillRect(x+2,y-12,3,3);
-    ctx.fillStyle=p.shirt;ctx.fillRect(x-9,y-2,18,18);
-    ctx.fillStyle='#d5e0e8';ctx.fillRect(x-7,y+13,5,6);ctx.fillRect(x+2,y+13,5,6);
-    ctx.fillStyle='#7dd3fc';ctx.fillRect(x-2,y-21,4,4);
-  } else {
-    const bodyColor = p.avatar === 'astronaut' ? '#e7e9f0' : p.shirt;
-    ctx.fillStyle=bodyColor;ctx.fillRect(x-8,y-3,16,17);
-    if (p.avatar === 'business') { ctx.fillStyle='#f8f5ff';ctx.beginPath();ctx.moveTo(x-3,y-3);ctx.lineTo(x,y+5);ctx.lineTo(x+3,y-3);ctx.fill();ctx.fillStyle='#e65c83';ctx.fillRect(x-1,y+1,2,7); }
-    if (p.avatar === 'gamer') { ctx.fillStyle='#25213a';ctx.fillRect(x-9,y-4,18,8);ctx.fillStyle='#67e8f9';ctx.fillRect(x-7,y-2,14,2); }
-    if (p.avatar === 'astronaut') { ctx.strokeStyle='#8ca4c2';ctx.lineWidth=2;ctx.strokeRect(x-9,y-4,18,19);ctx.fillStyle='#9baec4';ctx.fillRect(x-5,y+2,10,3); }
-    ctx.fillStyle='#29243b';ctx.fillRect(x-7,y+11,5,7);ctx.fillRect(x+2,y+11,5,7);
-    ctx.fillStyle=p.skin;ctx.fillRect(x-7,y-17,14,14);
-    ctx.fillStyle=p.hair;
-    ctx.fillRect(x-8,y-20,16,6);
-    if (p.avatar === 'human' || p.avatar === 'gamer') ctx.fillRect(x-8,y-15,3,6);
-    ctx.fillStyle='#282338';ctx.fillRect(x-4,y-11,2,2);ctx.fillRect(x+3,y-11,2,2);
-    if (p.accessory === 'glasses') {ctx.strokeStyle='#282338';ctx.lineWidth=1.5;ctx.strokeRect(x-6,y-12,5,4);ctx.strokeRect(x+1,y-12,5,4);ctx.beginPath();ctx.moveTo(x-1,y-10);ctx.lineTo(x+1,y-10);ctx.stroke();}
-    if (p.accessory === 'headphones') {ctx.strokeStyle='#313047';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-13,10,Math.PI,0);ctx.stroke();ctx.fillStyle='#67e8f9';ctx.fillRect(x-11,y-13,3,7);ctx.fillRect(x+8,y-13,3,7);}
-    if (p.accessory === 'cap') {ctx.fillStyle=p.hair;ctx.fillRect(x-9,y-22,18,5);ctx.fillRect(x+2,y-18,9,3);}
-    if (p.accessory === 'halo') {ctx.strokeStyle='#f7d77a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-23,10,3,0,0,Math.PI*2);ctx.stroke();}
+  const now=performance.now();
+  const moving=!!((isMe && keys.size>0 && !p.sitting) || (!isMe && p.walkUntil>Date.now() && !p.sitting));
+  const step=moving?Math.sin(now/75):0;
+  const bob=moving?Math.abs(Math.sin(now/75))*1.4:0;
+  const legSwing=step*3;
+  // Sombra e contorno de pixel art.
+  ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(x+1,y+12,14,6,0,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.translate(x,y-bob);
+  if(p.resting)ctx.rotate(Math.PI/2);
+  // Acessório de cabeça atrás do corpo.
+  if(p.accessory==='halo'){
+    ctx.strokeStyle='#f6d77d';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-24,11,3,0,0,Math.PI*2);ctx.stroke();
   }
-  // Estado sentado: pequenos pés à frente para diferenciar a pose.
-  if (p.sitting) {ctx.fillStyle='#333047';ctx.fillRect(x-8,y+15,6,4);ctx.fillRect(x+2,y+15,6,4);}
-  // Nome acima do personagem.
-  ctx.font='bold 12px Inter, sans-serif';ctx.textAlign='center';
-  const name=safeText(p.name||'Visitante',18);const width=Math.min(150,ctx.measureText(name).width+24);
-  ctx.fillStyle=isMe?'#211b32':'#171421';ctx.beginPath();ctx.roundRect(x-width/2,y-45,width,22,6);ctx.fill();
-  ctx.fillStyle=isMe?'#67e8f9':'#9ee6b8';ctx.beginPath();ctx.arc(x-width/2+9,y-34,3,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.fillText(name,x+5,y-30);
-  if (isMe) {ctx.strokeStyle='#67e8f9';ctx.lineWidth=1;ctx.strokeRect(x-12,y-24,24,46);}
-  // Emote temporário.
-  if (p.emote && Date.now() < p.emoteUntil) {
-    ctx.font='22px sans-serif';ctx.fillText(p.emote,x+19,y-47);
+  // Pernas e sapatos com animação alternada.
+  const legY=p.sitting?10:10;
+  ctx.fillStyle='#31364b';
+  ctx.fillRect(-7,legY+legSwing,5,8);ctx.fillRect(2,legY-legSwing,5,8);
+  ctx.fillStyle='#e6e4e8';ctx.fillRect(-8,legY+6+legSwing,7,3);ctx.fillRect(1,legY+6-legSwing,7,3);
+  // Corpo com volume, gola e mangas.
+  const shirt=p.avatar==='astronaut'?'#e7eaf0':(p.avatar==='robot'?'#9baab9':p.shirt);
+  ctx.fillStyle='#29283a';ctx.fillRect(-10,-5,20,18);
+  ctx.fillStyle=shirt;ctx.fillRect(-9,-7,18,18);ctx.fillRect(-12,-4,4,11);ctx.fillRect(8,-4,4,11);
+  ctx.fillStyle='#ffffff55';ctx.fillRect(-7,-5,3,12);
+  ctx.fillStyle='#35344a';ctx.fillRect(-8,10,16,3);
+  if(p.avatar==='business'){
+    ctx.fillStyle='#f6f0e8';ctx.beginPath();ctx.moveTo(-4,-6);ctx.lineTo(0,1);ctx.lineTo(4,-6);ctx.fill();
+    ctx.fillStyle='#e35d82';ctx.fillRect(-1,-1,2,8);
+  } else if(p.avatar==='gamer'){
+    ctx.fillStyle='#23283d';ctx.fillRect(-9,-7,18,5);ctx.fillStyle='#66e3f0';ctx.fillRect(-7,-5,14,2);
+  } else if(p.avatar==='astronaut'){
+    ctx.strokeStyle='#899eb7';ctx.lineWidth=2;ctx.strokeRect(-10,-8,20,21);ctx.fillStyle='#9baec4';ctx.fillRect(-5,1,10,3);
   }
-  // Balão de ação.
-  if (p.action && Date.now() < p.actionUntil) {
-    const action=safeText(p.action,36);ctx.font='10px Inter';const aw=Math.min(170,ctx.measureText(action).width+14);
-    ctx.fillStyle='#fff7';ctx.beginPath();ctx.roundRect(x-aw/2,y+24,aw,19,5);ctx.fill();
-    ctx.fillStyle='#211a31';ctx.fillText(action,x,y+37);
+  // Pescoço e cabeça.
+  ctx.fillStyle=p.skin||'#e7b58f';ctx.fillRect(-3,-12,6,7);
+  ctx.fillStyle='#2b2634';ctx.fillRect(-8,-25,16,15);
+  ctx.fillStyle=p.skin||'#e7b58f';ctx.fillRect(-7,-24,14,14);ctx.fillRect(-9,-20,2,6);ctx.fillRect(7,-20,2,6);
+  // Orelhas e face.
+  ctx.fillStyle='#c78c73';ctx.fillRect(-9,-19,2,4);ctx.fillRect(7,-19,2,4);
+  ctx.fillStyle='#352a31';ctx.fillRect(-4,-18,2,2);ctx.fillRect(3,-18,2,2);
+  ctx.fillStyle='#b87567';ctx.fillRect(-1,-14,2,1);
+  // Penteados com silhuetas diferentes.
+  const hair=p.hair||'#49334a';
+  ctx.fillStyle=hair;
+  switch(p.hairStyle||'short'){
+    case 'buzz':
+      ctx.fillRect(-8,-26,16,4);ctx.fillRect(-7,-28,14,3);break;
+    case 'bob':
+      ctx.fillRect(-9,-27,18,7);ctx.fillRect(-10,-22,4,12);ctx.fillRect(6,-22,4,12);ctx.fillRect(-6,-29,12,3);break;
+    case 'long':
+      ctx.fillRect(-9,-28,18,7);ctx.fillRect(-10,-23,4,19);ctx.fillRect(6,-23,4,19);ctx.fillRect(-7,-30,14,3);break;
+    case 'curly':
+      [[-7,-25],[-2,-29],[4,-28],[8,-24],[-9,-20],[0,-25],[7,-19]].forEach(([cx,cy])=>{ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();});break;
+    case 'ponytail':
+      ctx.fillRect(-8,-27,17,7);ctx.fillRect(-9,-23,4,7);ctx.fillRect(7,-24,3,7);ctx.fillRect(8,-18,4,8);ctx.fillRect(-6,-29,13,3);break;
+    case 'mohawk':
+      ctx.fillRect(-8,-25,4,4);ctx.fillRect(4,-25,4,4);ctx.fillRect(-3,-32,6,11);ctx.fillRect(-1,-34,3,3);break;
+    case 'bun':
+      ctx.fillRect(-8,-27,16,7);ctx.fillRect(-9,-22,4,6);ctx.beginPath();ctx.arc(5,-30,5,0,Math.PI*2);ctx.fill();break;
+    default:
+      ctx.fillRect(-8,-27,16,7);ctx.fillRect(-9,-22,4,6);ctx.fillRect(-6,-29,12,3);break;
+  }
+  // Acessórios faciais / cabeça.
+  if(p.accessory==='glasses'){
+    ctx.strokeStyle='#292b36';ctx.lineWidth=1.5;ctx.strokeRect(-6,-19,5,4);ctx.strokeRect(1,-19,5,4);ctx.beginPath();ctx.moveTo(-1,-17);ctx.lineTo(1,-17);ctx.stroke();
+  }
+  if(p.accessory==='headphones'){
+    ctx.strokeStyle='#30394c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-19,11,Math.PI,0);ctx.stroke();
+    ctx.fillStyle='#70d9e8';ctx.fillRect(-12,-20,3,7);ctx.fillRect(9,-20,3,7);
+  }
+  if(p.accessory==='cap'){
+    ctx.fillStyle=hair;ctx.fillRect(-10,-29,20,5);ctx.fillRect(2,-25,10,3);ctx.fillStyle='#ffffff40';ctx.fillRect(-7,-28,10,1);
+  }
+  if(p.avatar==='robot'){
+    ctx.fillStyle='#aebbc8';ctx.fillRect(-8,-26,16,15);ctx.fillStyle='#67e8f9';ctx.fillRect(-5,-20,3,3);ctx.fillRect(3,-20,3,3);ctx.fillStyle='#7dd3fc';ctx.fillRect(-2,-31,4,5);
+  }
+  ctx.restore();
+  // Placa do nome.
+  ctx.font='700 12px Inter,sans-serif';ctx.textAlign='center';
+  const name=safeText(p.name||'Visitante',18), width=Math.min(160,ctx.measureText(name).width+25);
+  roundedRect(x-width/2,y-59,width,23,7,isMe?'#202235':'#171923','#ffffff24',1);
+  ctx.fillStyle=isMe?'#65e7b8':'#94e3bb';ctx.beginPath();ctx.arc(x-width/2+10,y-47,3.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText(name,x+5,y-43);
+  // Seleção do avatar local.
+  if(isMe){ctx.strokeStyle='#67e8f9';ctx.lineWidth=1;ctx.strokeRect(x-13,y-34,26,53);}
+  if(p.emote&&Date.now()<p.emoteUntil){ctx.font='23px sans-serif';ctx.fillText(p.emote,x+24,y-58);}
+  if(p.action&&Date.now()<p.actionUntil){
+    const action=safeText(p.action,36);ctx.font='10px Inter';const aw=Math.min(180,ctx.measureText(action).width+14);
+    roundedRect(x-aw/2,y+22,aw,19,5,'#fff0dfe8','#c4b4a2',1);ctx.fillStyle='#272335';ctx.fillText(action,x,y+35);
   }
 }
 function render() {
@@ -631,18 +910,18 @@ function setAction(text) {
 }
 function interact() {
   if (!joined) return;
-  if (player.sitting) {
+  if (player.sitting || player.resting) {
     const currentSeat=seats.find(s=>s.id===player.seatId);
     if (currentSeat && currentSeat.station) {
       setAction('Usando o computador');
       return;
     }
-    player.sitting=false;player.seatId=null;setAction('Levantou-se');publishMove();return;
+    player.sitting=false;player.resting=false;player.seatId=null;setAction('Levantou-se');publishMove();return;
   }
   const nearestSeat=seats.map(s=>({...s,d:distance(player,s)})).sort((a,b)=>a.d-b.d)[0];
   if (nearestSeat && nearestSeat.d<43) {
-    player.x=nearestSeat.x;player.y=nearestSeat.y;player.sitting=true;player.seatId=nearestSeat.id;
-    setAction(`Sentou: ${nearestSeat.label}`);publishMove();return;
+    player.x=nearestSeat.x;player.y=nearestSeat.y;player.sitting=!nearestSeat.resting;player.resting=!!nearestSeat.resting;player.seatId=nearestSeat.id;
+    setAction(nearestSeat.resting?`Deitou: ${nearestSeat.label}`:`Sentou: ${nearestSeat.label}`);publishMove();return;
   }
   const nearestMeeting=meetingTables.map(t=>({...t,d:distance(player,t)})).sort((a,b)=>a.d-b.d)[0];
   if (nearestMeeting && nearestMeeting.d<58) {setAction(nearestMeeting.label);return;}
@@ -658,7 +937,7 @@ function movePlayer() {
   if (keys.has('ArrowUp')||keys.has('w')) dy--;
   if (keys.has('ArrowDown')||keys.has('s')) dy++;
   if (dx||dy) {
-    player.sitting=false;player.seatId=null;
+    player.sitting=false;player.resting=false;player.seatId=null;
     const len=Math.hypot(dx,dy);dx=dx/len*2.65;dy=dy/len*2.65;
     const nx=player.x+dx,ny=player.y+dy;
     if (!collides(nx,player.y)) player.x=nx;
@@ -709,7 +988,8 @@ function openProfile(id) {
   const action=(p.action && Date.now()<p.actionUntil)?p.action:'Disponível';
   const room=p.id===player.id?currentRoom():p.room||currentRoom(p.x,p.y);
   $('profileInfo').innerHTML='';
-  const lines=[['Ambiente',room],['Atividade',action],['Acessório',p.accessory==='none'?'Nenhum':p.accessory]];
+  const hairNames={short:'Curto',bob:'Chanel',long:'Comprido',curly:'Cacheado',ponytail:'Rabo de cavalo',mohawk:'Moicano',bun:'Coque',buzz:'Raspado'};
+  const lines=[['Ambiente',room],['Atividade',action],['Penteado',hairNames[p.hairStyle]||'Curto'],['Acessório',p.accessory==='none'?'Nenhum':p.accessory]];
   for(const [label,value] of lines){const line=document.createElement('div');const b=document.createElement('b');b.textContent=label+': ';line.append(b,document.createTextNode(value));$('profileInfo').append(line);}
   $('editMyProfile').classList.toggle('hide',id!==player.id);
   $('profileModal').classList.remove('hidden');
@@ -719,6 +999,7 @@ function openCustomizer() {
   $('editAvatar').value=player.avatar;
   $('editSkin').value=player.skin;
   $('editHair').value=player.hair;
+  $('editHairStyle').value=player.hairStyle;
   $('editShirt').value=player.shirt;
   $('editAccessory').value=player.accessory;
   $('profileModal').classList.add('hidden');
@@ -731,9 +1012,10 @@ function applyCustomization(prefix) {
   player.avatar=$(prefix+'Avatar').value;
   player.skin=validHex($(prefix+'Skin').value,'#e7b58f');
   player.hair=validHex($(prefix+'Hair').value,'#49334a');
+  player.hairStyle=HAIR_STYLES.includes($(prefix+'HairStyle').value)?$(prefix+'HairStyle').value:'short';
   player.shirt=validHex($(prefix+'Shirt').value,'#8b7cf6');
   player.accessory=$(prefix+'Accessory').value;
-  localStorage.setItem('fogacaOfficeProfile',JSON.stringify({name:player.name,avatar:player.avatar,skin:player.skin,hair:player.hair,shirt:player.shirt,accessory:player.accessory}));
+  localStorage.setItem('fogacaOfficeProfile',JSON.stringify({name:player.name,avatar:player.avatar,skin:player.skin,hair:player.hair,hairStyle:player.hairStyle,shirt:player.shirt,accessory:player.accessory}));
   publishPresence();publishMove();return true;
 }
 function loadSavedProfile() {
@@ -744,6 +1026,7 @@ function loadSavedProfile() {
     $('joinAvatar').value=AVATAR_NAMES[data.avatar]?data.avatar:'human';
     $('joinSkin').value=validHex(data.skin,'#e7b58f');
     $('joinHair').value=validHex(data.hair,'#49334a');
+    $('joinHairStyle').value=HAIR_STYLES.includes(data.hairStyle)?data.hairStyle:'short';
     $('joinShirt').value=validHex(data.shirt,'#8b7cf6');
     $('joinAccessory').value=['none','glasses','headphones','cap','halo'].includes(data.accessory)?data.accessory:'none';
   } catch { /* Perfil salvo inválido: segue com os valores padrão. */ }
@@ -759,10 +1042,11 @@ $('welcomeForm').addEventListener('submit',event=>{
   player.avatar=$('joinAvatar').value;
   player.skin=validHex($('joinSkin').value,'#e7b58f');
   player.hair=validHex($('joinHair').value,'#49334a');
+  player.hairStyle=HAIR_STYLES.includes($('joinHairStyle').value)?$('joinHairStyle').value:'short';
   player.shirt=validHex($('joinShirt').value,'#8b7cf6');
   player.accessory=$('joinAccessory').value;
   joined=true;player.lastSeen=Date.now();
-  localStorage.setItem('fogacaOfficeProfile',JSON.stringify({name:player.name,avatar:player.avatar,skin:player.skin,hair:player.hair,shirt:player.shirt,accessory:player.accessory}));
+  localStorage.setItem('fogacaOfficeProfile',JSON.stringify({name:player.name,avatar:player.avatar,skin:player.skin,hair:player.hair,hairStyle:player.hairStyle,shirt:player.shirt,accessory:player.accessory}));
   $('welcomeModal').classList.add('hidden');
   connectMultiplayer();
   addSystemMessage(`Bem-vindo(a), ${player.name}! Explore o escritório com WASD ou as setas.`);
