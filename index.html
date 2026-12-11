@@ -410,24 +410,49 @@ const seats=[
  function makeScreenPeer(peerId,stationId,role){
   const key=screenPeerKey(peerId,stationId);const existing=screenPeers.get(key);if(existing)return existing;
   const pc=new RTCPeerConnection(rtcConfig);
-  const entry={key,peerId,stationId,role,pc,pendingCandidates:[],stream:null};screenPeers.set(key,entry);
+  // Candidatos ICE podem chegar antes da oferta e antes da criação deste peer.
+  const queued=pendingIce.get(key)||[];
+  pendingIce.delete(key);
+  const pendingCandidates=queued
+   .filter(item=>item&&item.candidate&&Date.now()-Number(item.ts||0)<30000)
+   .map(item=>item.candidate);
+  const entry={key,peerId,stationId,role,pc,pendingCandidates,stream:null,createdAt:Date.now(),lastJoinSentAt:0,lastOfferSentAt:0};screenPeers.set(key,entry);
   pc.onicecandidate=e=>{if(e.candidate)sendScreenSignal(peerId,stationId,'candidate',{candidate:e.candidate.toJSON?e.candidate.toJSON():e.candidate})};
   pc.ontrack=e=>{
    const stream=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);entry.stream=stream;
    const remote=peers.get(peerId);addShareCard(key,stationId,remote?.name||'Visitante',stream,false);
   };
-  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')closeScreenPeer(key,false)};
+  pc.onconnectionstatechange=()=>{
+   if(pc.connectionState==='failed'||pc.connectionState==='closed')closeScreenPeer(key,false);
+  };
   return entry;
  }
  function closeScreenPeer(key,notify=true){
-  const entry=screenPeers.get(key);if(!entry)return;
-  if(notify)sendScreenSignal(entry.peerId,entry.stationId,'bye');
-  try{entry.pc.ontrack=null;entry.pc.close()}catch{}
-  removeShareCard(key);screenPeers.delete(key);
+  const entry=screenPeers.get(key);
+  if(notify&&entry)sendScreenSignal(entry.peerId,entry.stationId,'bye');
+  if(entry){
+   try{entry.pc.ontrack=null;entry.pc.onicecandidate=null;entry.pc.close()}catch{}
+   removeShareCard(key);screenPeers.delete(key);
+  }
+  pendingIce.delete(key);
  }
  function requestScreenConnection(peerId,stationId){
-  const key=screenPeerKey(peerId,stationId);if(screenPeers.has(key)||!joined)return;
-  const entry=makeScreenPeer(peerId,stationId,'viewer');sendScreenSignal(peerId,stationId,'join');
+  const key=screenPeerKey(peerId,stationId);if(!joined||!connected)return;
+  const existing=screenPeers.get(key);
+  if(existing){
+   if(existing.role!=='viewer')return;
+   const connectionState=existing.pc.connectionState;
+   const age=Date.now()-(existing.createdAt||Date.now());
+   const retryable=connectionState==='failed'||connectionState==='closed'||
+    (connectionState==='disconnected'&&age>=8000)||
+    ((connectionState==='new'||connectionState==='connecting')&&age>=15000);
+   if(!retryable)return;
+   if(Date.now()-(existing.lastJoinSentAt||0)<3000)return;
+   closeScreenPeer(key,false);
+  }
+  const entry=makeScreenPeer(peerId,stationId,'viewer');
+  entry.lastJoinSentAt=Date.now();
+  sendScreenSignal(peerId,stationId,'join');
  }
  async function flushIce(entry){
   if(!entry.pc.remoteDescription)return;
@@ -440,14 +465,33 @@ const seats=[
   if(signal.type==='bye'||signal.type==='reject'){closeScreenPeer(key,false);return}
   const station=currentStation();
   if(!station||station.id!==signal.stationId)return;
+
   if(signal.type==='join'){
-   if(!localShareStream||player.sharingStationId!==signal.stationId){sendScreenSignal(signal.from,signal.stationId,'reject');return}
-   if(screenPeers.has(key))return;
-   const entry=makeScreenPeer(signal.from,signal.stationId,'presenter');
+   if(!localShareStream||player.sharingStationId!==signal.stationId){
+    sendScreenSignal(signal.from,signal.stationId,'reject');return;
+   }
+   let entry=screenPeers.get(key);
+   if(entry&&entry.role==='presenter'){
+    const age=Date.now()-(entry.createdAt||Date.now());
+    if(entry.pc.connectionState==='connected')return;
+    // Se o primeiro OFFER se perdeu, reenvia a mesma oferta ao participante que pediu entrada.
+    if(entry.pc.signalingState==='have-local-offer'&&entry.pc.localDescription&&age<30000){
+     if(Date.now()-(entry.lastOfferSentAt||0)>=10000){
+      entry.lastOfferSentAt=Date.now();
+      sendScreenSignal(signal.from,signal.stationId,'offer',{description:entry.pc.localDescription});
+     }
+     return;
+    }
+    if(age<15000)return;
+    closeScreenPeer(key,false);
+   }
+   entry=makeScreenPeer(signal.from,signal.stationId,'presenter');
    localShareStream.getTracks().forEach(track=>entry.pc.addTrack(track,localShareStream));
    const offer=await entry.pc.createOffer();await entry.pc.setLocalDescription(offer);
+   entry.lastOfferSentAt=Date.now();
    sendScreenSignal(signal.from,signal.stationId,'offer',{description:entry.pc.localDescription});return;
   }
+
   if(signal.type==='offer'){
    let entry=screenPeers.get(key);
    if(!entry)entry=makeScreenPeer(signal.from,signal.stationId,'viewer');
@@ -461,9 +505,18 @@ const seats=[
    await entry.pc.setRemoteDescription(signal.description);await flushIce(entry);return;
   }
   if(signal.type==='candidate'){
-   const entry=screenPeers.get(key);if(!entry||!signal.candidate)return;
-   if(entry.pc.remoteDescription){try{await entry.pc.addIceCandidate(signal.candidate)}catch(err){console.warn('ICE:',err)}}
-   else entry.pendingCandidates.push(signal.candidate);
+   if(!signal.candidate)return;
+   const entry=screenPeers.get(key);
+   if(!entry){
+    // O candidato pode ser publicado antes da oferta que cria o RTCPeerConnection.
+    const queued=pendingIce.get(key)||[];
+    queued.push({candidate:signal.candidate,ts:Number(signal.ts||Date.now())});
+    pendingIce.set(key,queued.slice(-64));
+    return;
+   }
+   if(entry.pc.remoteDescription){
+    try{await entry.pc.addIceCandidate(signal.candidate)}catch(err){console.warn('ICE:',err)}
+   }else entry.pendingCandidates.push(signal.candidate);
   }
  }
  function syncScreenConnections(){
@@ -476,7 +529,9 @@ const seats=[
    if(!valid)closeScreenPeer(key,true);
   }
   if(station&&!localShareStream){
-   for(const peer of peers.values())if(peer.stationId===station.id&&peer.sharingStationId===station.id)requestScreenConnection(peer.id,station.id);
+   for(const peer of peers.values()){
+    if(peer.stationId===station.id&&peer.sharingStationId===station.id)requestScreenConnection(peer.id,station.id);
+   }
   }
   updateShareDock();updateShareControls();
  }
