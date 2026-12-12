@@ -43,6 +43,7 @@ kbd{padding:3px 5px;background:#211a31;border:1px solid #51406f;border-radius:4p
 .share-card{min-width:0;overflow:hidden;background:#100d1a;border:1px solid var(--line);border-radius:9px}
 .share-card-head{padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#eee8f8;font-size:10px}
 .share-card-head small{color:var(--cyan);font:9px 'Share Tech Mono',monospace}
+.share-pending{min-height:170px;display:grid;place-items:center;padding:18px;text-align:center;background:#050409;color:var(--cyan);font:10px/1.6 'Share Tech Mono',monospace;letter-spacing:.4px}
 .share-card video{display:block;width:100%;max-height:420px;aspect-ratio:16/9;object-fit:contain;background:#050409}
 .share-empty{padding:16px;border:1px dashed #4b3968;border-radius:8px;color:#948aa5;text-align:center;font-size:10px;line-height:1.5}
 .pad-interact{min-width:155px;min-height:38px;padding:8px 14px;background:#33224f!important;border:1px solid var(--purple2)!important;border-radius:7px;color:#fff!important;font:700 10px 'Share Tech Mono',monospace;touch-action:manipulation}
@@ -391,6 +392,16 @@ const seats=[
   $('shareStatus').textContent=cards.length?`${cards.length} TRANSMISSÃO ATIVA`:'AGUARDANDO TRANSMISSÃO';
   dock.classList.remove('hide');
  }
+ function addSharePendingCard(key,stationId,name){
+  removeShareCard(key);
+  const element=document.createElement('article');element.className='share-card share-card-pending';
+  const head=document.createElement('div');head.className='share-card-head';
+  const label=document.createElement('strong');label.textContent=clean(name,18);
+  const tag=document.createElement('small');tag.textContent='CONECTANDO AO VÍDEO';head.append(label,tag);
+  const body=document.createElement('div');body.className='share-pending';
+  body.textContent='TRANSMISSÃO DETECTADA · ESTABELECENDO CONEXÃO...';
+  element.append(head,body);shareCards.set(key,{stationId,element,video:null,pending:true});updateShareDock();
+ }
  function addShareCard(key,stationId,name,stream,isLocal=false){
   removeShareCard(key);
   const element=document.createElement('article');element.className='share-card';
@@ -404,9 +415,9 @@ const seats=[
   video.addEventListener('loadedmetadata',()=>video.play().catch(()=>{
    if(!isLocal&&stream.getAudioTracks&&stream.getAudioTracks().length)tag.textContent='AO VIVO • CLIQUE EM PLAY PARA OUVIR';
   }));
-  element.append(head,video);shareCards.set(key,{stationId,element,video});updateShareDock();
+  element.append(head,video);shareCards.set(key,{stationId,element,video,pending:false});updateShareDock();
  }
- function removeShareCard(key){const card=shareCards.get(key);if(card){card.video.srcObject=null;card.element.remove();shareCards.delete(key);updateShareDock()}}
+ function removeShareCard(key){const card=shareCards.get(key);if(card){if(card.video)card.video.srcObject=null;card.element.remove();shareCards.delete(key);updateShareDock()}}
  function makeScreenPeer(peerId,stationId,role){
   const key=screenPeerKey(peerId,stationId);const existing=screenPeers.get(key);if(existing)return existing;
   const pc=new RTCPeerConnection(rtcConfig);
@@ -444,14 +455,16 @@ const seats=[
    const connectionState=existing.pc.connectionState;
    const age=Date.now()-(existing.createdAt||Date.now());
    const retryable=connectionState==='failed'||connectionState==='closed'||
-    (connectionState==='disconnected'&&age>=8000)||
-    ((connectionState==='new'||connectionState==='connecting')&&age>=15000);
+    (connectionState==='disconnected'&&age>=3000)||
+    ((connectionState==='new'||connectionState==='connecting')&&age>=5000);
    if(!retryable)return;
    if(Date.now()-(existing.lastJoinSentAt||0)<3000)return;
    closeScreenPeer(key,false);
   }
   const entry=makeScreenPeer(peerId,stationId,'viewer');
   entry.lastJoinSentAt=Date.now();
+  const remote=peers.get(peerId);
+  addSharePendingCard(key,stationId,remote?.name||'Visitante');
   sendScreenSignal(peerId,stationId,'join');
  }
  async function flushIce(entry){
@@ -476,13 +489,13 @@ const seats=[
     if(entry.pc.connectionState==='connected')return;
     // Se o primeiro OFFER se perdeu, reenvia a mesma oferta ao participante que pediu entrada.
     if(entry.pc.signalingState==='have-local-offer'&&entry.pc.localDescription&&age<30000){
-     if(Date.now()-(entry.lastOfferSentAt||0)>=10000){
+     if(Date.now()-(entry.lastOfferSentAt||0)>=2500){
       entry.lastOfferSentAt=Date.now();
       sendScreenSignal(signal.from,signal.stationId,'offer',{description:entry.pc.localDescription});
      }
      return;
     }
-    if(age<15000)return;
+    if(age<5000)return;
     closeScreenPeer(key,false);
    }
    entry=makeScreenPeer(signal.from,signal.stationId,'presenter');
