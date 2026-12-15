@@ -50,6 +50,10 @@ try{
   html=replaceOnce(html,/hitboxImage\.src\s*=\s*['"]data:image\/png;base64,[^'"]+['"]\s*;/,"hitboxImage.src='assets/arcade-collision.webp';",'máscara de colisão');
   html=replaceOnce(html,/const HITBOX_WIDTH\s*=\s*848;/,'const HITBOX_WIDTH = 1493;','largura da hitbox');
   html=replaceOnce(html,/const HITBOX_HEIGHT\s*=\s*474;/,'const HITBOX_HEIGHT = 640;','altura da hitbox');
+  // Corrige o alinhamento da máscara com as dimensões atuais do mapa.
+  html=replaceOnce(html,/const mx = Math.floor\(\(x \/ 1344\) \* HITBOX_WIDTH\);/,'const mx = Math.floor((x / WORLD_WIDTH) * HITBOX_WIDTH);','escala horizontal da colisão');
+  html=replaceOnce(html,/const my = Math.floor\(\(y \/ 756\) \* HITBOX_HEIGHT\);/,'const my = Math.floor((y / WORLD_HEIGHT) * HITBOX_HEIGHT);','escala vertical da colisão');
+  html=replaceOnce(html,/x>1344\|\|y<0\|\|y>756/,'x>WORLD_WIDTH||y<0||y>WORLD_HEIGHT','limites multiplayer do novo mapa');
 
   // Transforma pontos do layout anterior para a ala direita do novo mapa.
   const transformSeats=`
