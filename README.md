@@ -183,6 +183,6 @@ Mais do que um produto finalizado, este projeto representa um processo contínuo
 
 ---
 
-\<p align="center">   Desenvolvido com 💜 por \<strong>Fernando Fogaça\</strong>   \<br>   \<a href="[https://github.com/FernandoFLS](https://github.com/FernandoFLS)">GitHub\</a>   ·   \<a href="[https://www.linkedin.com/in/fernandoflsbr/](https://www.linkedin.com/in/fernandoflsbr/)">LinkedIn\</a> \</p>
+Desenvolvido com 💜 por **Fernando Fogaça**
 
-\<p align="center">   \<strong>FOGAÇA.DEV // SYSTEM ONLINE\</strong> \</p>
+[GitHub](https://github.com/FernandoFLS) · [LinkedIn](https://www.linkedin.com/in/fernandoflsbr/)
