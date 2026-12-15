@@ -183,6 +183,6 @@ Mais do que um produto finalizado, este projeto representa um processo contínuo
 
 ---
 
-Desenvolvido com 💜 por **Fernando Fogaça**
+Desenvolvido por **Fernando Fogaça**
 
 [GitHub](https://github.com/FernandoFLS) · [LinkedIn](https://www.linkedin.com/in/fernandoflsbr/)
