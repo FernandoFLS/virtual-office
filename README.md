@@ -6,9 +6,7 @@ O **Fogaça.dev Virtual Office** é um projeto pessoal de desenvolvimento web qu
 
 O projeto está em desenvolvimento e atualmente funciona como uma demonstração pública e experimental de suas funcionalidades.
 
-\<p align="center">
-&#x20; \<strong>🌐 Um espaço virtual para trabalhar, conversar e compartilhar.\</strong>
-\</p>
+> 🌐 Um espaço virtual para trabalhar, conversar e compartilhar.
 
 ---
 
@@ -65,8 +63,6 @@ Não é necessário instalar programas ou criar uma conta. Basta acessar o ambie
 
 ## 🛠️ Tecnologias utilizadas
 
-O projeto utiliza tecnologias web e recursos de comunicação em tempo real.
-
 | Tecnologia   | Aplicação                                       |
 | ------------ | ----------------------------------------------- |
 | HTML5        | Estrutura da aplicação                          |
@@ -84,8 +80,6 @@ O projeto utiliza uma arquitetura predominantemente front-end, sem exigir um ser
 ---
 
 ## 🧱 Estrutura do projeto
-
-O repositório mantém uma estrutura simples:
 
 ```text
 virtual-office/
